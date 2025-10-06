@@ -1,0 +1,203 @@
+#include "stdafx.h"
+#include "GameCore.h"
+
+// Initializer Functions
+void GameCore::initVariables() {
+    this->window = NULL;
+    this->dt = 0.f;
+    this->gridSize = 64.f;
+    this->paused = false;
+}
+
+void GameCore::initGraphicsSettings() {
+    this->gfxSettings.loadFromFile("Config/graphics.ini");
+}
+
+void GameCore::initWindow() {
+    /* Creates a Window */
+
+    //this->window = new sf::RenderWindow();
+
+    if (this->gfxSettings.fullscreen)
+        this->window = new sf::RenderWindow(
+            this->gfxSettings.resolution,
+            this->gfxSettings.title,
+            sf::Style::Titlebar,
+            sf::State::Fullscreen,
+            this->gfxSettings.contextSettings
+        );
+    else
+        this->window = new sf::RenderWindow(
+            this->gfxSettings.resolution,
+            this->gfxSettings.title,
+            sf::Style::Titlebar | sf::Style::Close,
+            sf::State::Windowed,
+            this->gfxSettings.contextSettings
+        );
+
+    this->window->setFramerateLimit(this->gfxSettings.frameRateLimit);
+    this->window->setVerticalSyncEnabled(this->gfxSettings.verticalSync);
+
+    this->renderTexture = new sf::RenderTexture(this->gfxSettings.resolution.size);
+}
+
+void GameCore::initKeys() {
+    std::ifstream ifs("Config/supported_keys.ini");
+
+    if (ifs.is_open()) {
+        std::string key = "";
+        int key_value = 0;
+        while (ifs >> key >> key_value)
+            this->supportedKeys[key] = key_value;
+    }
+
+    ifs.close();
+
+    InputManager::init();
+}
+
+void GameCore::initStateData() {
+    this->stateData.window = this->window;
+    this->stateData.renderTexture = this->renderTexture;
+
+    this->stateData.gfxSettings = &this->gfxSettings;
+    this->stateData.supportedKeys = &this->supportedKeys;
+    this->stateData.states = &this->states;
+    this->stateData.gridSize = this->gridSize;
+}
+
+void GameCore::initStates() {
+    std::cout << "STARTSTATE" << this->stateData.states->size() << std::endl;
+    this->states.push(new MainMenuState(&this->stateData));
+    std::cout << "STARTSTATE" << this->stateData.states->size() << std::endl;
+}
+
+// Constructor/Destructor
+GameCore::GameCore() {
+    this->initVariables();
+    this->initGraphicsSettings();
+    this->initKeys();
+    this->initWindow();
+    this->initStateData();
+    this->initStates();
+}
+
+GameCore::~GameCore() {
+	//delete this->window;
+    while (!this->states.empty()) {
+        //delete this->states.top();
+        this->states.pop();
+    }
+}
+
+void GameCore::endApplication() {
+    std::cout << "MMSTATE" << this->stateData.states->size() << std::endl;
+    std::cout << "Ending Application" << "\n";
+}
+
+
+// Functions
+void GameCore::updateDt() {
+    this->dt = this->dtClock.restart().asSeconds();
+}
+
+void GameCore::updateSFMLEvents() {
+    while (InputManager::sfEvent = this->window->pollEvent())
+    {
+        if (InputManager::sfEvent->is<sf::Event::Closed>())
+            this->window->close();
+
+        if (InputManager::sfEvent->is<sf::Event::FocusLost>())
+            this->paused = true;
+        else if (InputManager::sfEvent->is<sf::Event::FocusGained>())
+            this->paused = false;
+    }
+
+    InputManager::updateInputs();
+}
+
+void GameCore::update() {
+    this->updateSFMLEvents();
+
+    if (!this->states.empty()) {
+        if (!this->paused) {
+            this->states.top()->update(this->dt);
+            if (this->states.top()->getQuit()) {
+
+                this->states.top()->endState();
+                //delete this->states.top();
+                this->states.pop();
+            }
+        }
+    }
+    // Application end
+    else {
+        this->endApplication();
+        this->window->close();
+    }
+}
+
+void GameCore::render() {
+    this->stateData.renderTexture->clear();
+    this->window->clear();
+
+    // render stuff
+    if (!this->states.empty())
+        this->states.top()->render(this->renderTexture);
+    //map.render(window);
+    //this->window->draw(sprite);
+
+    this->stateData.renderTexture->display();
+
+    sf::Sprite sprite(this->stateData.renderTexture->getTexture());
+    //sprite.setOrigin({ 0.f, (float) this->gfxSettings.resolution.size.y });
+    sprite.setScale({(float)this->gfxSettings.resolution.size.x / 1920.f, (float)this->gfxSettings.resolution.size.y / 1080.f});
+    //sprite.setScale({ 1, -1 });
+
+    this->window->draw(sprite);
+
+    this->window->display();
+}
+
+void GameCore::run() {
+    while (this->window->isOpen())
+    {
+        this->updateDt();
+        this->update();
+
+        //if (!this->paused)
+        this->render();
+    }
+}
+
+
+/*
+* Extinct code from the very start of development lol
+ //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+ if (this->window->hasFocus() == true) {
+     if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+     {
+         sprP.x += 0.2f;
+     }
+     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+     {
+         sprP.x += -0.2f;
+     }
+     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
+     {
+         sprP.y += -0.2f;
+     }
+     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
+     {
+         sprP.y += 0.2f;
+     }
+ }
+
+ sprite.setPosition(sf::Vector2f(floor(sprP.x - ((int)sprP.x % 8)), floor(sprP.y - ((int)sprP.y % 8))));
+ std::cout << sprite.getPosition().x << std::endl;
+
+ //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ */
+
+
