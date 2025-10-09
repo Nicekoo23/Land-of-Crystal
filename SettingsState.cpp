@@ -41,29 +41,37 @@ void SettingsState::initKeybinds() {
 
 void SettingsState::initGui() {
 	this->buttons["BACK"] = new gui::TextButton(
-		1600, 880, 250, 50,
-		&this->font, "Back",
-		gui::button_info(50,
-			sf::Color(100, 100, 100, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
-			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
-		)
+		"BACK",
+		1600, 880, 1, 250, 50,
+		this->font, "Back",
+		50
 	);
 
-	this->buttons["APPLY"] = new gui::TextButton(
-		1300, 880, 250, 50,
-		&this->font, "Apply",
-		gui::button_info(50,
+	/*
+	gui::button_info(50,
 			sf::Color(100, 100, 100, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
-		)
+		)*/
+
+	this->buttons["APPLY"] = new gui::TextButton(
+		"APPLY",
+		1300, 880, 1, 250, 50,
+		this->font, "Apply",
+		50
 	);
+
+	/*
+			gui::button_info(50,
+			sf::Color(100, 100, 100, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
+			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
+		)*/
 
 	std::vector<std::string> modes_str;
 	for (auto& i : this->modes) {
 		modes_str.push_back(std::to_string(i.size.x) + 'x' + std::to_string(i.size.y));
 	}
 	std::string list[] = {"Stickworld", "Miasm", "Worworwu"};
-	this->dropDownLists["RESOLUTION"] = new gui::DropDownList(800, 100, 200, 50, font, modes_str.data(), modes_str.size());
+	this->dropDownLists["RESOLUTION"] = new gui::DropDownList("RESOLUTION", 800, 100, 1, 200, 50, font, modes_str.data(), modes_str.size());
 }
 
 void SettingsState::initText() {

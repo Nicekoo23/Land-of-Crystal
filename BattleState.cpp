@@ -56,7 +56,7 @@ void BattleState::initTextures()
 
 void BattleState::initPauseMenu()
 {
-	this->pmenu = new PauseMenu(*this->stateData->window, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
@@ -64,7 +64,7 @@ void BattleState::initGui()
 {
 	gui_manager.addFrame(
 		"MENU_FRAME",
-		100, 800,
+		100, 800, 1,
 		1600, 200,
 		8,
 		this->textures["MENU_TILE_MAP"]
@@ -73,7 +73,7 @@ void BattleState::initGui()
 	// initialize attack button
 	gui_manager.addImageButton(
 		"ATTACK_BUTTON",
-		{ 100, 650 }, { 128, 128 },
+		{ 100, 650 }, 1, { 128, 128 },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["ATTACK_ICON"]
@@ -82,7 +82,7 @@ void BattleState::initGui()
 	// initialize item button
 	gui_manager.addImageButton(
 		"ITEM_BUTTON",
-		{ 250, 650 }, { 128, 128 },
+		{ 250, 650 }, 1, { 128, 128 },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["ITEM_ICON"]
@@ -91,11 +91,17 @@ void BattleState::initGui()
 	// initialize magic button
 	gui_manager.addImageButton(
 		"MAGIC_BUTTON",
-		{ 400, 650 }, { 128, 128 },
+		{ 400, 650 }, 2, { 128, 128 },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["MAGIC_ICON"]
 	);
+
+	this->tweenComp = std::shared_ptr<TweenComp>(
+		new TweenComp()
+	);
+
+	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->addToQueue("Reposition", gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(), 1, gui_manager.imageButtons["MAGIC_BUTTON"]->getPosition().x, 800.f, EASING_IN, EASING_LINEAR);
 }
 
 void BattleState::addPlayers()
@@ -184,24 +190,18 @@ BattleState::BattleState(StateData* stateData, sf::Font& font)
 	this->addEnemies(this->textures["BLUE_SLIME"]);
 	this->addPlayers();
 
-	this->gui_manager.addTextObject(
+	this->gui_manager.addTextLabel(
 		"DEBUG_PLAYER_1",
-		"meow_2",
-		this->font,
-		12.f,
-		{ 500, 100 },
-		{ 1,1 },
-		sf::Color::White
+		500, 100, 1,
+		1, 1,
+		12, this->font, "meow_2"
 	);
 
-	this->gui_manager.addTextObject(
+	this->gui_manager.addTextLabel(
 		"TURN_INFO",
-		"meow_2",
-		this->font,
-		12.f,
-		{ 700, 100 },
-		{ 1,1 },
-		sf::Color::White
+		700, 100, 1,
+		1, 1,
+		12, this->font, "meow_2"
 	);
 }
 
@@ -324,7 +324,7 @@ void BattleState::updateGui()
 
 	ss << "NAME : " << "The One\n" << "HEALTH : " << this->players["The One"]->getModifierComp()->phenotypes[ptm_k::HEALTH] << " / " << this->players["The One"]->getModifierComp()->phenotypes[ptm_k::MAX_HEALTH];
 
-	this->gui_manager.textObjects["DEBUG_PLAYER_1"]->setString(ss.str());
+	this->gui_manager.textLabels["DEBUG_PLAYER_1"]->setString(ss.str());
 
 	ss.str("");
 	ss.clear();
@@ -347,7 +347,11 @@ void BattleState::updateGui()
 		ss << "TURN TYPE : TURN PLAYER\n";
 	}
 
-	this->gui_manager.textObjects["TURN_INFO"]->setString(ss.str());
+	this->gui_manager.textLabels["TURN_INFO"]->setString(ss.str());
+
+	//tweenComp->playQueue(0.f);
+
+	//this->gui_manager.imageButtons["MAGIC_BUTTON"]->reposition(this->gui_manager.imageButtons["MAGIC_BUTTON"]->getPosition()->x, tweenComp->getValue());
 }
 
 void BattleState::updatePauseMenuButtons(const float& dt)
@@ -544,7 +548,7 @@ void ActionQueue::executeQueue(std::function<std::shared_ptr<BattleEntity>(std::
 	// Check if Queue is empty
 	if (this->commands.empty() == true)
 	{
-		this->queueInfo = QUEUE_EXECUTION_UNSTARTED;
+		this->queueInfo = QUEUE_EXECUTION_FINISHED;
 
 		// nothing to execute
 		return;

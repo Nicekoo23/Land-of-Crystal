@@ -185,6 +185,7 @@
     <ClCompile Include="Stickfigure.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="TileMap.cpp" />
+    <ClCompile Include="TweenComp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnimComp.h" />
@@ -217,6 +218,7 @@
     <ClInclude Include="Stickfigure.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="TileMap.h" />
+    <ClInclude Include="TweenComp.h" />
     <ClInclude Include="Utility.h" />
   </ItemGroup>
   <ItemGroup>

@@ -11,7 +11,7 @@ private:
 
 	gui::GuiManager gui_manager;
 public:
-	PauseMenu(sf::RenderWindow& window, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture);
+	PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture);
 	virtual ~PauseMenu();
 
 	//std::map<std::string, gui::Button*>& getButtons();

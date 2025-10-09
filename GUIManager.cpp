@@ -11,7 +11,7 @@ gui::GuiManager::~GuiManager()
 
 }
 
-void gui::GuiManager::addFrame(std::string name, float x, float y, float width, float height, const float tileWidth, const sf::Texture& frameTileMap, short unsigned id)
+void gui::GuiManager::addFrame(std::string name, float x, float y, uint64_t zindex, float width, float height, const float tileWidth, const sf::Texture& frameTileMap, short unsigned id)
 {
 	sf::Image tempImage = frameTileMap.copyToImage();
 	int intTileWidth = static_cast<int>(tileWidth);
@@ -48,7 +48,8 @@ void gui::GuiManager::addFrame(std::string name, float x, float y, float width, 
 
 	frames[name] = std::make_shared<gui::Frame>(
 		gui::Frame(
-			x, y,
+			name,
+			x, y, zindex,
 			width, height,
 			tileWidth,
 			this->textures[name + "_TOP_LEFT"], this->textures[name + "_TOP"], this->textures[name + "_TOP_RIGHT"],
@@ -58,32 +59,50 @@ void gui::GuiManager::addFrame(std::string name, float x, float y, float width, 
 		)
 	);
 
+	sortedElements.insert({ zindex, frames[name] });
+
 }
 
-void gui::GuiManager::addTextObject(std::string name, std::string text, sf::Font& font, unsigned int charSize, sf::Vector2f pos, sf::Vector2f scale, sf::Color textColor)
+void gui::GuiManager::addTextLabel(std::string name, float x, float y, uint64_t z_index,
+	float width, float height,
+	unsigned charSize, sf::Font& font,
+	std::string text)
 {
-	textObjects[name] = std::make_shared<sf::Text>(
-		sf::Text(font, text, charSize)
+
+	textLabels[name] = std::shared_ptr<gui::TextLabel>(
+		new gui::TextLabel(
+			name,
+			x, y, z_index,
+			width, height,
+			charSize, font,
+			text
+		)
 	);
 
-	textObjects[name]->setFillColor(textColor);
-	textObjects[name]->setPosition(pos);
-	textObjects[name]->setScale(scale);
+	sortedElements.insert({ z_index, textLabels[name] });
 }
 
-void gui::GuiManager::addButton(std::string name, std::shared_ptr<gui::Button> button)
+void gui::GuiManager::addTextButton(std::string name, float x, float y, uint64_t z_index,
+	float width, float height,
+	sf::Font& font, std::string text, unsigned charSize,
+	short unsigned id)
 {
-	buttons[name] = button;
-}
+	textButtons[name] = std::shared_ptr<gui::TextButton>(
+		new gui::TextButton(
+			name,
+			x, y, z_index,
+			width, height,
+			font, text, charSize,
+			id
+		)
+	);
 
-void gui::GuiManager::addTextButton(std::string name, std::shared_ptr<gui::TextButton> textbutton)
-{
-	textButtons[name] = textbutton;
+	sortedElements.insert({ z_index, textButtons[name] });
 }
 
 void gui::GuiManager::addImageButton(
 	std::string name,
-	sf::Vector2f pos, sf::Vector2f size,
+	sf::Vector2f pos, uint64_t zindex, sf::Vector2f size,
 	sf::Color idleColor, sf::Color hoverColor, sf::Color activeColor,
 	sf::Vector2i textureExtent, sf::Texture& actionAtlas
 )
@@ -94,14 +113,17 @@ void gui::GuiManager::addImageButton(
 	this->textures[name + "_HOVER"].loadFromImage(tempImage, false, sf::IntRect({ textureExtent.x, 0 }, textureExtent));
 	this->textures[name + "_ACTIVE"].loadFromImage(tempImage, false, sf::IntRect({ textureExtent.x * 2, 0 }, textureExtent));
 
-	imageButtons[name] = std::make_shared<gui::ImageButton>(
-		gui::ImageButton(
-			pos.x, pos.y,
+	imageButtons[name] = std::shared_ptr<gui::ImageButton>(
+		new gui::ImageButton(
+			name,
+			pos.x, pos.y, zindex,
 			size.x, size.y,
 			idleColor, hoverColor, activeColor,
 			this->textures[name + "_IDLE"], this->textures[name + "_HOVER"], this->textures[name + "_ACTIVE"]
 		)
 	);
+
+	sortedElements.insert({ zindex, imageButtons[name] });
 }
 
 void gui::GuiManager::update(const sf::Vector2f& mousePos, const float& dt)
@@ -111,9 +133,10 @@ void gui::GuiManager::update(const sf::Vector2f& mousePos, const float& dt)
 		itr->second->update(mousePos);
 	}
 
-	for (auto itr = textObjects.begin(); itr != textObjects.end(); ++itr)
+	for (auto itr = textLabels.begin(); itr != textLabels.end(); ++itr)
 	{
 		//nothing to update
+		itr->second->update(mousePos);
 	}
 
 	for (auto itr = buttons.begin(); itr != buttons.end(); ++itr)
@@ -134,24 +157,9 @@ void gui::GuiManager::update(const sf::Vector2f& mousePos, const float& dt)
 
 void gui::GuiManager::render(sf::RenderTarget& target)
 {
-	for (auto itr = frames.begin(); itr != frames.end(); ++itr) {
-		itr->second->render(target);
-	}
+	//std::multimap< std::shared_ptr<gui::UIObject>, std::string, Comparator> dst = flip_map(sortedElements);
 
-	for (auto itr = textObjects.begin(); itr != textObjects.end(); ++itr)
-	{
-		target.draw(*itr->second);
-	}
-
-	for (auto itr = buttons.begin(); itr != buttons.end(); ++itr) {
-		itr->second->render(target);
-	}
-
-	for (auto itr = textButtons.begin(); itr != textButtons.end(); ++itr) {
-		itr->second->render(target);
-	}
-
-	for (auto itr = imageButtons.begin(); itr != imageButtons.end(); ++itr) {
+	for (auto itr = sortedElements.begin(); itr != sortedElements.end(); ++itr) {
 		itr->second->render(target);
 	}
 }

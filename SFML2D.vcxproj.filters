@@ -123,6 +123,9 @@
     <ClCompile Include="RNGComp.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="TweenComp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameState.h">
@@ -216,6 +219,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="RNGComp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="TweenComp.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

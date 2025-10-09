@@ -50,7 +50,7 @@ void EditorState::initKeybinds() {
 }
 
 void EditorState::initGui() {
-	gui_manager.addTextObject("CURSOR_TEXT", "meow", this->font, 12, { 0.0f, 0.0f }, { 1.f, 1.f }, sf::Color::White);
+	gui_manager.addTextLabel("CURSOR_TEXT", 0.0f, 0.0f, 1, 1.f, 1.f, 12, this->font, "meow");
 
 	/*this->buttons["SAVE_BUTTON"] = new gui::ImageButton(
 		20, 104, 64, 64,
@@ -88,11 +88,11 @@ void EditorState::initGui() {
 	this->selectorRect.setOutlineColor(sf::Color::Cyan);
 
 	//std::cout << this->tileMap->getTileSheet()->isRepeated() << "\n";
-	this->texSelector = new gui::TextureSelector(100.f, 50.f, 384.f, 384.f, this->stateData->gridSize, this->textures["TILE_EDIT_ICON"], *this->tileMap->getTileSheet());
+	this->texSelector = new gui::TextureSelector("SELECTOR", 100.f, 50.f, 1, 384.f, 384.f, this->stateData->gridSize, this->textures["TILE_EDIT_ICON"], *this->tileMap->getTileSheet());
 }
 
 void EditorState::initPauseMenu() {
-	this->pmenu = new PauseMenu(*this->stateData->window, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
@@ -182,8 +182,8 @@ void EditorState::updateGui() {
 	std::stringstream ss;
 	ss << this->mousePosView.x << " " << mousePosView.y << "\n" << this->textureRect.position.x << " " << this->textureRect.position.y;
 
-	gui_manager.textObjects["CURSOR_TEXT"]->setString(ss.str());
-	gui_manager.textObjects["CURSOR_TEXT"]->setPosition({ mousePosView.x + 100.f, mousePosView.y - 50.f });
+	gui_manager.textLabels["CURSOR_TEXT"]->setString(ss.str());
+	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
 }
 
 void EditorState::updatePauseMenuButtons(const float& dt) {

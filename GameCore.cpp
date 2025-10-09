@@ -11,6 +11,7 @@ void GameCore::initVariables() {
 
 void GameCore::initGraphicsSettings() {
     this->gfxSettings.loadFromFile("Config/graphics.ini");
+    this->gfxSettings.baseResolution = sf::VideoMode({ 1920, 1080 });
 }
 
 void GameCore::initWindow() {
@@ -38,7 +39,7 @@ void GameCore::initWindow() {
     this->window->setFramerateLimit(this->gfxSettings.frameRateLimit);
     this->window->setVerticalSyncEnabled(this->gfxSettings.verticalSync);
 
-    this->renderTexture = new sf::RenderTexture(this->gfxSettings.resolution.size);
+    this->renderTexture = new sf::RenderTexture({1920, 1080});
 }
 
 void GameCore::initKeys() {
@@ -151,7 +152,9 @@ void GameCore::render() {
 
     sf::Sprite sprite(this->stateData.renderTexture->getTexture());
     //sprite.setOrigin({ 0.f, (float) this->gfxSettings.resolution.size.y });
-    sprite.setScale({(float)this->gfxSettings.resolution.size.x / 1920.f, (float)this->gfxSettings.resolution.size.y / 1080.f});
+    sprite.setScale({(float)this->gfxSettings.resolution.size.x / (float)gfxSettings.baseResolution.size.x, 
+        (float)this->gfxSettings.resolution.size.y / (float)gfxSettings.baseResolution.size.y}
+    );
     //sprite.setScale({ 1, -1 });
 
     this->window->draw(sprite);

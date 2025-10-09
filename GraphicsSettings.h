@@ -4,9 +4,12 @@ class GraphicsSettings {
 public:
 	std::string title;
 	sf::VideoMode resolution;
+	sf::VideoMode baseResolution;
+
 	bool fullscreen;
 	bool verticalSync;
 	unsigned frameRateLimit;
+
 	sf::ContextSettings contextSettings;
 	std::vector<sf::VideoMode> videoModes;
 

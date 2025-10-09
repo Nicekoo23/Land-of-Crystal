@@ -20,11 +20,11 @@ Player::Player(float x, float y, sf::Texture& texture_sheet) : Entity(texture_sh
 	this->createMovementComponent(3000.0f, 40.f, 35.f);
 	this->createAnimationComponent(texture_sheet);
 
-	this->animComp->addAnimation("IDLE_SPIN", 12.f, 0, 0, 9, 0, 96, 160);
-	this->animComp->addAnimation("WALK_RIGHT_S", 12.f, 0, 1, 4, 1, 96, 160);
+	this->animComp->addAnimation("IDLE_SPIN", 12.f, 0, 0, 9, 0, 160, 160);
+	this->animComp->addAnimation("WALK_RIGHT_S", 12.f, 0, 1, 4, 1, 160, 160);
 	//this->animComp->addAnimation("WALK_LEFT_S", 6.f, 3, 1, 5, 1, 96, 160);
 	//this->animComp->addAnimation("ATTACK", 12.f, 3, 1, 5, 1, 96, 160);
-	this->animComp->addAnimation("WALK_RIGHT", 3.0f, 4, 1, 5, 1, 96, 160);
+	this->animComp->addAnimation("WALK_RIGHT", 3.0f, 4, 1, 5, 1, 160, 160);
 	//this->animComp->addAnimation("WALK_LEFT", 12.0f, 6, 1, 7, 1, 96, 160);
 
 	//this->animComp->addToQueue("IDLE_SPIN", LOOP, 5);
@@ -65,7 +65,7 @@ void Player::setupMovement(MoveState movement) {
 	{
 
 		if (this->sprite.getScale().x > 0.f) {
-			this->sprite.setOrigin({ 96.f, 0.f });
+			this->sprite.setOrigin({ 160.f, 0.f });
 			this->sprite.setScale({ -1.f, 1.f });
 		}
 
@@ -134,7 +134,7 @@ void Player::updateAnimation(const float& dt)
 	else if (plr_move == MOVING_LEFT && previousState != MOVING_LEFT)
 	{
 		if (this->sprite.getScale().x > 0.f) {
-			this->sprite.setOrigin({ 192.f, 0.f });
+			this->sprite.setOrigin({ 160.f, 0.f });
 			this->sprite.setScale({ -1.f, 1.f });
 		}
 

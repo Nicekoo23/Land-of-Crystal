@@ -6,7 +6,7 @@
 #include "Gui.h"
 #include "TileMap.h"
 #include "BattleEntity.h"
-
+#include "TweenComp.h"
 
 
 enum BattleInfo {
@@ -143,6 +143,7 @@ private:
 
 	std::shared_ptr<ActionQueue> action_queue;
 
+	std::shared_ptr<TweenComp> tweenComp;
 
 	[[nodiscard]] const TurnType getTurnType() const
 	{

@@ -65,7 +65,7 @@ void AnimComp::addAnimation(
 }
 
 // Adds an animation ID to the queue, remember to add animation to component first
-uint64_t AnimComp::addToQueue(const std::string animID, bool isPriority, unsigned short playType, unsigned short repeatTimes) {
+const uint64_t AnimComp::addToQueue(const std::string animID, bool isPriority, unsigned short playType, unsigned short repeatTimes) {
 	if (isPriority == true) 
 	{
 		//Priority animation, clear the entire queue

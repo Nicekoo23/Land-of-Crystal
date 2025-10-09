@@ -49,8 +49,8 @@ void State::updateMousePositions() {
 	//std::cout << "RATIO WIDTH : " << ((float) this->stateData->gfxSettings->resolution.size.x / 1920) << "\n";
 	//std::cout << "RATIO HEIGHT : " << ((float) this->stateData->gfxSettings->resolution.size.y / 1080) << "\n";
 
-	float ratioW = sf::Mouse::getPosition(*this->stateData->window).x / ((float)this->stateData->gfxSettings->resolution.size.x / 1920);
-	float ratioH = sf::Mouse::getPosition(*this->stateData->window).y / ((float)this->stateData->gfxSettings->resolution.size.y / 1080);
+	float ratioW = sf::Mouse::getPosition(*this->stateData->window).x / ((float)this->stateData->gfxSettings->resolution.size.x / this->stateData->gfxSettings->baseResolution.size.x);
+	float ratioH = sf::Mouse::getPosition(*this->stateData->window).y / ((float)this->stateData->gfxSettings->resolution.size.y / this->stateData->gfxSettings->baseResolution.size.y);
 
 	this->mousePosScreen = sf::Mouse::getPosition();
 	this->mousePosWindow = sf::Vector2i((int)ratioW, (int)ratioH);

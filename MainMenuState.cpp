@@ -9,8 +9,8 @@ void MainMenuState::initBackground()
 {
 	this->background.setSize(
 		sf::Vector2f(
-			static_cast<float>(this->stateData->window->getSize().x), 
-			static_cast<float>(this->stateData->window->getSize().y)
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.x), 
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.y)
 		)
 	);
 
@@ -49,7 +49,7 @@ void MainMenuState::initButtons() {
 	// initialize game state button
 	guiManager.addImageButton(
 		"GAME_STATE",
-		{ 100, 480 }, { 512, 108 },
+		{ 100, 480 }, 1, { 512, 108 },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 128, 32 },
 		this->textures["PLAY_BUTTON_ATLAS"]
@@ -58,58 +58,50 @@ void MainMenuState::initButtons() {
 	// initialize setting state button
 	guiManager.addTextButton(
 		"SETTINGS_STATE",
-		std::make_shared<gui::TextButton>(
-			gui::TextButton(
-			100, 580, 250, 50,
-			&this->font, "Settings",
-			gui::button_info(30,
+		100, 580, 1, 250, 50,
+		this->font, "Settings",
+		12
+	);
+
+	/*
+	gui::button_info(30,
 				sf::Color(70, 70, 70, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 				sf::Color(70, 70, 70, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 50)
-			)
-		))
-	);
+			)*/
 
 	// initialize exit state button
 	guiManager.addTextButton(
 		"EXIT_STATE",
-		std::make_shared<gui::TextButton>(
-			gui::TextButton(
-			90, 880, 250, 50,
-			&this->font, "Exit",
-			gui::button_info(30,
+		90, 880, 1, 250, 50,
+		this->font, "Exit",
+		12
+	);
+
+	/*
+	gui::button_info(30,
 				sf::Color(100, 100, 100, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 				sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
-			)
-		))
-	);
+			)*/
 
 	// initialize editor state button
 	guiManager.addTextButton(
 		"EDITOR_STATE",
-		std::make_shared<gui::TextButton>(
-			gui::TextButton(
-			90, 680, 250, 50,
-			&this->font, "Editor",
-			gui::button_info(30,
+		90, 680, 1, 250, 50,
+		this->font, "Editor",
+		12
+	);
+
+	/*
+	gui::button_info(30,
 				sf::Color(70, 70, 70, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 				sf::Color(70, 70, 70, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 50)
-			)
-		))
-	);
-	
-	// initialize editor state button
-	guiManager.addTextButton(
-		"EDITOR_STATE",
-		std::make_shared<gui::TextButton>(
-			gui::TextButton(
-			90, 680, 250, 50,
-			&this->font, "Editor",
-			gui::button_info(30,
+			)*/
+
+	/*
+	gui::button_info(30,
 				sf::Color(70, 70, 70, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 				sf::Color(70, 70, 70, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 50)
-			)
-		))
-	);
+			)*/
 }
 
 MainMenuState::MainMenuState(StateData* state_data) :

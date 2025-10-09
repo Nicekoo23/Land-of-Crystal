@@ -7,7 +7,8 @@
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 gui::Frame::Frame(
-	float x, float y,
+	std::string name,
+	float x, float y, uint64_t z_index,
 	float width, float height,
 	const float tileWidth,
 	sf::Texture& topLeft, sf::Texture& top, sf::Texture& topRight,
@@ -19,14 +20,12 @@ gui::Frame::Frame(
 	frameCenter(center), frameCenterLeft(centerLeft), frameCenterRight(centerRight),
 	frameTop(top), frameTopLeft(topLeft), frameTopRight(topRight)
 {
-	this->id = id;
+	this->local_id = id;
 	this->tileWidth = tileWidth;
 
-	this->xPos = x;
-	this->yPos = y;
-
-	this->width = width;
-	this->height = height;
+	this->position = { x, y };
+	this->size = { width, height };
+	this->z_index = z_index;
 
 	this->shape.setPosition({ x, y });
 	this->shape.setSize({ width, height });
@@ -75,51 +74,46 @@ gui::Frame::Frame(
 			(height - (tileWidth * 2)) / tileWidth
 		}
 	);
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
 }
 
 gui::Frame::~Frame()
 {
-
-}
-
-sf::Vector2f gui::Frame::getPosition()
-{
-	return sf::Vector2f(this->xPos, this->yPos);
-}
-
-sf::Vector2f gui::Frame::getSize()
-{
-	return sf::Vector2f(this->width, this->height);
+	
 }
 
 sf::FloatRect gui::Frame::getExtent()
 {
-	return sf::FloatRect({ this->xPos, this->yPos }, { this->width, this->height });
+	return sf::FloatRect(this->position, this->size);
 }
 
 void gui::Frame::reposition(float newX, float newY)
 {
-	this->xPos = newX;
-	this->yPos = newY;
+	this->position.x = newX;
+	this->position.y = newY;
 
 	this->shape.setPosition({ newX, newY });
 
 	frameTopLeft.setPosition({ newX, newY });
-	frameTopRight.setPosition({ newX + width - tileWidth, newY });
-	frameBottomLeft.setPosition({ newX, newY + height - tileWidth });
-	frameBottomRight.setPosition({ newX + width - tileWidth, newY + height - tileWidth });
+	frameTopRight.setPosition({ newX + size.x - tileWidth, newY });
+	frameBottomLeft.setPosition({ newX, newY + size.y - tileWidth });
+	frameBottomRight.setPosition({ newX + size.x - tileWidth, newY + size.y - tileWidth });
 	frameCenter.setPosition({ newX + tileWidth, newY + tileWidth });
 	frameTop.setPosition({ newX + tileWidth, newY });
-	frameBottom.setPosition({ newX + tileWidth, newY + height - tileWidth });
+	frameBottom.setPosition({ newX + tileWidth, newY + size.y - tileWidth });
 	frameCenterLeft.setPosition({ newX, newY + tileWidth });
-	frameCenterRight.setPosition({ newX + width - tileWidth, newY + tileWidth });
+	frameCenterRight.setPosition({ newX + size.x - tileWidth, newY + tileWidth });
 }
 
 void gui::Frame::resize(float newWidth, float newHeight)
 {
-	this->width = newWidth;
-	this->height = newHeight;
-
+	this->size = { newWidth, newHeight };
 	this->shape.setSize({ newWidth, newHeight });
 
 	frameCenter.setScale(
@@ -157,7 +151,7 @@ void gui::Frame::resize(float newWidth, float newHeight)
 		}
 	);
 
-	this->reposition(this->xPos, this->yPos);
+	this->reposition(this->position.x, this->position.y);
 }
 
 void gui::Frame::setColor(sf::Color color)
@@ -175,7 +169,7 @@ void gui::Frame::setColor(sf::Color color)
 
 void gui::Frame::update(const sf::Vector2f& mousePos)
 {
-	//this->reposition(mousePos.x, mousePos.y);
+	this->updateTween();
 }
 
 void gui::Frame::render(sf::RenderTarget& target)
@@ -195,25 +189,29 @@ void gui::Frame::render(sf::RenderTarget& target)
 
 
 
-gui::TextButton::TextButton(float x, float y, float width, float height,
-	sf::Font* font, std::string text,
-	button_info info, short unsigned id) : text(*font)
+gui::TextButton::TextButton(
+	std::string name, 
+	float x, float y, uint64_t z_index, 
+	float width, float height,
+	sf::Font& font, std::string text, unsigned charSize,
+	short unsigned id) : font(font), text(font, text, charSize)
 {
-	this->id = id;
+	this->local_id = id;
 	this->buttonState = BTN_IDLE;
 
-	this->xPos = x;
-	this->yPos = y;
-	this->width = width;
-	this->height = height;
+	this->position = { x, y };
+	this->size = { width, height };
+	this->z_index = z_index;
 
-	this->btnInfo = info;
+	this->setupDefaultColors();
+
+	this->charSize = charSize;
 
 	this->shape.setPosition(sf::Vector2f(x, y));
 	this->shape.setSize(sf::Vector2f(width, height));
-	this->shape.setFillColor(this->btnInfo.idleColor);
+	this->shape.setFillColor(this->colors["IDLE_COLOR"]);
 	this->shape.setOutlineThickness(1.f);
-	this->shape.setOutlineColor(this->btnInfo.outlineIdleColor);
+	this->shape.setOutlineColor(this->colors["OUTLINE_IDLE_COLOR"]);
 
 	//this->t1.loadFromFile("Resources/Images/Sprites/play_button_idle.png");
 	//this->t2.loadFromFile("Resources/Images/Sprites/play_button_hover.png");
@@ -222,12 +220,19 @@ gui::TextButton::TextButton(float x, float y, float width, float height,
 
 	this->font = font;
 	this->text.setString(text);
-	this->text.setFillColor(this->btnInfo.textIdleColor);
-	this->text.setCharacterSize(this->btnInfo.charSize);
+	this->text.setFillColor(this->colors["TEXT_IDLE_COLOR"]);
+	this->text.setCharacterSize(this->charSize);
 	this->text.setPosition(
 		{ this->shape.getPosition().x + (this->shape.getGlobalBounds().size.x / 2.f) - this->text.getGlobalBounds().size.x / 2.f,
 		this->shape.getPosition().y + (this->shape.getGlobalBounds().size.y / 2.f) - this->text.getGlobalBounds().size.y / 2.f }
 	);
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
 }
 
 gui::TextButton::~TextButton()
@@ -249,8 +254,15 @@ void gui::TextButton::setText(const std::string text) {
 	this->text.setString(text);
 }
 
-void gui::TextButton::setID(const short unsigned id) {
-	this->id = id;
+void gui::TextButton::reposition(float newX, float newY)
+{
+	this->shape.setPosition({ newX, newY });
+	this->position = { newX,newY };
+}
+
+void gui::TextButton::resize(float width, float height)
+{
+
 }
 
 void gui::TextButton::update(const sf::Vector2f& mousePos)
@@ -267,22 +279,22 @@ void gui::TextButton::update(const sf::Vector2f& mousePos)
 	switch (this->buttonState) {
 	case BTN_IDLE:
 		//this->shape.setTexture(&t1);
-		this->text.setFillColor(this->btnInfo.textIdleColor);
-		this->text.setCharacterSize(this->btnInfo.charSize);
+		this->text.setFillColor(this->colors["TEXT_IDLE_COLOR"]);
+		this->text.setCharacterSize(this->charSize);
 		this->text.setPosition(
-			{ this->xPos + (this->shape.getGlobalBounds().size.x / 2.f) - this->text.getGlobalBounds().size.x / 2.f,
-			this->yPos + (this->shape.getGlobalBounds().size.y / 2.f) - this->text.getGlobalBounds().size.y / 2.f }
+			{ this->position.x + (this->shape.getGlobalBounds().size.x / 2.f) - this->text.getGlobalBounds().size.x / 2.f,
+			this->position.x + (this->shape.getGlobalBounds().size.y / 2.f) - this->text.getGlobalBounds().size.y / 2.f }
 		);
 
-		this->shape.setSize(sf::Vector2f(this->width, this->height));
-		this->shape.setPosition(sf::Vector2f(this->xPos, this->yPos));
-		this->shape.setFillColor(this->btnInfo.idleColor);
-		this->shape.setOutlineColor(this->btnInfo.outlineIdleColor);
+		this->shape.setSize(this->size);
+		this->shape.setPosition(this->position);
+		this->shape.setFillColor(this->colors["IDLE_COLOR"]);
+		this->shape.setOutlineColor(this->colors["OUTLINE_IDLE_COLOR"]);
 
 		break;
 	case BTN_HOVER:
 		//this->shape.setTexture(&t2);
-		this->text.setFillColor(this->btnInfo.textHoverColor);
+		this->text.setFillColor(this->colors["TEXT_HOVER_COLOR"]);
 		//this->text.setCharacterSize(this->btnInfo.charSize + 10);
 		//this->text.setPosition(
 			//this->xPos - 25.f + (this->shape.getGlobalBounds().width / 2.f) - this->text.getGlobalBounds().width / 2.f,
@@ -291,23 +303,23 @@ void gui::TextButton::update(const sf::Vector2f& mousePos)
 
 		//this->shape.setSize(sf::Vector2f(this->width + 50.f, this->height + 20.f));
 		//this->shape.setPosition(sf::Vector2f(this->xPos - 25.f, this->yPos - 10.f));
-		this->shape.setFillColor(this->btnInfo.hoverColor);
-		this->shape.setOutlineColor(this->btnInfo.outlineHoverColor);
+		this->shape.setFillColor(this->colors["HOVER_COLOR"]);
+		this->shape.setOutlineColor(this->colors["OUTLINE_HOVER_COLOR"]);
 
 		break;
 	case BTN_ACTIVE:
 		//this->shape.setTexture(&t1);
-		this->text.setFillColor(this->btnInfo.textActiveColor);
-		this->text.setCharacterSize(this->btnInfo.charSize);
+		this->text.setFillColor(this->colors["TEXT_ACTIVE_COLOR"]);
+		this->text.setCharacterSize(this->charSize);
 		this->text.setPosition(
-			{ this->xPos + (this->shape.getGlobalBounds().size.x / 2.f) - this->text.getGlobalBounds().size.x / 2.f,
-			this->yPos + (this->shape.getGlobalBounds().size.y / 2.f) - this->text.getGlobalBounds().size.y / 2.f }
+			{ this->position.x + (this->shape.getGlobalBounds().size.x / 2.f) - this->text.getGlobalBounds().size.x / 2.f,
+			this->position.x + (this->shape.getGlobalBounds().size.y / 2.f) - this->text.getGlobalBounds().size.y / 2.f }
 		);
 
-		this->shape.setSize(sf::Vector2f(this->width, this->height));
-		this->shape.setPosition(sf::Vector2f(this->xPos, this->yPos));
-		this->shape.setFillColor(this->btnInfo.activeColor);
-		this->shape.setOutlineColor(this->btnInfo.outlineActiveColor);
+		this->shape.setSize(this->size);
+		this->shape.setPosition(this->position);
+		this->shape.setFillColor(this->colors["ACTIVE_COLOR"]);
+		this->shape.setOutlineColor(this->colors["OUTLINE_ACTIVE_COLOR"]);
 
 		break;
 	default:
@@ -315,6 +327,8 @@ void gui::TextButton::update(const sf::Vector2f& mousePos)
 		this->text.setFillColor(sf::Color::Magenta);
 		this->shape.setOutlineColor(sf::Color::Magenta);
 	}
+
+	this->updateTween();
 }
 
 void gui::TextButton::render(sf::RenderTarget& target)
@@ -343,17 +357,18 @@ void gui::TextButton::render(sf::RenderTarget& target)
 /// <param name="hoverTexture"> - texture of button when hovered with mouse</param>
 /// <param name="activeTexture"> - texture of button when activated</param>
 /// <param name=""></param>
-gui::ImageButton::ImageButton(float x, float y, float width, float height,
+gui::ImageButton::ImageButton(
+	std::string name, 
+	float x, float y, uint64_t z_index, float width, float height,
 	sf::Color idleColor, sf::Color hoverColor, sf::Color activeColor,
 	sf::Texture& idleTexture, sf::Texture& hoverTexture, sf::Texture& activeTexture, short unsigned id)
 	: textureIdle(idleTexture), textureHover(hoverTexture), textureActive(activeTexture) {
-	this->id = id;
+	this->local_id = id;
 	this->buttonState = BTN_IDLE;
 
-	this->xPos = x;
-	this->yPos = y;
-	this->width = width;
-	this->height = height;
+	this->position = { x, y };
+	this->size = { width, height };
+	this->z_index = z_index;
 
 	this->idleColor = idleColor;
 	this->hoverColor = hoverColor;
@@ -363,6 +378,13 @@ gui::ImageButton::ImageButton(float x, float y, float width, float height,
 	this->shape.setSize(sf::Vector2f(width, height));
 
 	this->shape.setTexture(&idleTexture);
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
 }
 
 gui::ImageButton::~ImageButton() {
@@ -376,8 +398,15 @@ const bool gui::ImageButton::isPressed() const
 	return false;
 }
 
-void gui::ImageButton::setID(const short unsigned id) {
-	this->id = id;
+void gui::ImageButton::reposition(float newX, float newY)
+{
+	this->shape.setPosition({ newX, newY });
+	this->position = { newX,newY };
+}
+
+void gui::ImageButton::resize(float width, float height)
+{
+
 }
 
 void gui::ImageButton::update(const sf::Vector2f& mousePos)
@@ -413,6 +442,8 @@ void gui::ImageButton::update(const sf::Vector2f& mousePos)
 	default:
 		this->shape.setFillColor(sf::Color::Red);
 	}
+
+	this->updateTween();
 }
 
 void gui::ImageButton::render(sf::RenderTarget& target)
@@ -426,38 +457,60 @@ void gui::ImageButton::render(sf::RenderTarget& target)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-gui::DropDownList::DropDownList(float x, float y, float width, float height, sf::Font& font, std::string list[], unsigned nrOfElements, unsigned default_index)
+gui::DropDownList::DropDownList(
+	std::string name, 
+	float x, float y, uint64_t z_index, 
+	float width, float height, sf::Font& font, 
+	std::string list[], unsigned nrOfElements, unsigned default_index)
 	: font(font), showList(false), keytimeMax(1.f), keytime(0.f) {
 	//unsigned nOfElements = sizeof(list) / sizeof(std::string);
-	this->xPos = x;
-	this->yPos = y;
-	this->width = width;
-	this->height = height;
+	this->position = { x, y };
+	this->size = { width, height };
+	this->z_index = z_index;
 
 	this->activeElement = new gui::TextButton(
-		x, y, width, height,
-		&this->font, list[default_index],
-		gui::button_info(12,
+		"Button",
+		x, y, this->z_index,
+		width, height,
+		this->font, list[default_index],
+		12
+	);
+
+	/*
+	* gui::button_info(12,
 			sf::Color(70, 70, 70, 255), sf::Color(150, 150, 150, 255), sf::Color(20, 20, 20, 255),
 			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(50, 50, 50, 50),
 			sf::Color(200, 200, 200, 255), sf::Color(255, 255, 255, 255), sf::Color(150, 150, 150, 250)
 		)
-	);
+	*/
 
 	for (size_t i = 0; i < nrOfElements; i++) {
 		this->list.push_back(
 			new gui::TextButton(
-				x, y + (i + 1) * height, width, height,
-				&this->font, list[i],
-				gui::button_info(12,
-					sf::Color(70, 70, 70, 255), sf::Color(150, 150, 150, 255), sf::Color(20, 20, 20, 255),
-					sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(50, 50, 50, 50),
-					sf::Color(100, 100, 100, 0), sf::Color(200, 200, 200, 0), sf::Color(50, 50, 50, 0)
-				),
+				"Button",
+				x, y + (i + 1) * height, this->z_index,
+				width, height,
+				this->font, list[i],
+				12,
 				i
 			)
 		);
 	}
+
+	/*
+	gui::button_info(12,
+					sf::Color(70, 70, 70, 255), sf::Color(150, 150, 150, 255), sf::Color(20, 20, 20, 255),
+					sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(50, 50, 50, 50),
+					sf::Color(100, 100, 100, 0), sf::Color(200, 200, 200, 0), sf::Color(50, 50, 50, 0)
+				),
+	*/
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
 }
 
 gui::DropDownList::~DropDownList() {
@@ -477,12 +530,22 @@ const bool gui::DropDownList::getKeytime() {
 }
 
 const short unsigned& gui::DropDownList::getActiveElementID() const {
-	return this->activeElement->getID();
+	return this->activeElement->getLocalId();
 }
 
 void gui::DropDownList::updateKeytime(const float& dt) {
 	if (this->keytime < this->keytimeMax)
 		this->keytime += 10.f * dt;
+}
+
+void gui::DropDownList::reposition(float newX, float newY)
+{
+
+}
+
+void gui::DropDownList::resize(float width, float height)
+{
+
 }
 
 void gui::DropDownList::update(const sf::Vector2f& mousePos) {
@@ -501,11 +564,13 @@ void gui::DropDownList::update(const sf::Vector2f& mousePos) {
 			if (i->isPressed() && this->getKeytime()) {
 				this->showList = false;
 				this->activeElement->setText(i->getText());
-				this->activeElement->setID(i->getID());
+				this->activeElement->setId(i->getLocalId());
 				break;
 			}
 		}
 	}
+
+	this->updateTween();
 }
 
 void gui::DropDownList::render(sf::RenderTarget& target) {
@@ -522,11 +587,13 @@ void gui::DropDownList::render(sf::RenderTarget& target) {
 // TEXTURE SELECTOR
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-gui::TextureSelector::TextureSelector(float x, float y, float width, float height, float gridSize, sf::Texture& buttonText, const sf::Texture& textureSheet) : sheet(textureSheet) {
-	this->xPos = x;
-	this->yPos = y;
-	this->width = width;
-	this->height = height;
+gui::TextureSelector::TextureSelector(
+	std::string name, 
+	float x, float y, uint64_t z_index, 
+	float width, float height, float gridSize, sf::Texture& buttonText, const sf::Texture& textureSheet) : sheet(textureSheet) {
+	this->position = { x, y };
+	this->size = { width, height };
+	this->z_index = z_index;
 
 	this->gridSize = gridSize;
 	this->active = false;
@@ -559,10 +626,18 @@ gui::TextureSelector::TextureSelector(float x, float y, float width, float heigh
 	this->textRect.size.y = static_cast<int>(gridSize);
 
 	this->hide_btn = new gui::ImageButton(
-		20, 20, 64, 64,
+		"HIDE_BUTTON",
+		20, 20, this->z_index, 64, 64,
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		buttonText, buttonText, buttonText
 	);
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
 }
 
 gui::TextureSelector::~TextureSelector() {
@@ -575,6 +650,19 @@ const bool& gui::TextureSelector::getActive() const {
 
 const sf::IntRect& gui::TextureSelector::getTextureRect() const {
 	return this->textRect;
+}
+
+void gui::TextureSelector::reposition(float newX, float newY)
+{
+	this->shape.setPosition({ newX, newY });
+	this->sheet.setPosition({ newX, newY });
+
+	this->position = { newX,newY };
+}
+
+void gui::TextureSelector::resize(float width, float height)
+{
+
 }
 
 void gui::TextureSelector::update(const sf::Vector2f& mousePosWindow) {
@@ -611,6 +699,8 @@ void gui::TextureSelector::update(const sf::Vector2f& mousePosWindow) {
 			this->textRect.position.y = static_cast<int>(this->selector.getPosition().y - this->shape.getPosition().y);
 		}
 	}
+
+	this->updateTween();
 }
 
 void gui::TextureSelector::render(sf::RenderTarget& target) {
@@ -627,3 +717,56 @@ void gui::TextureSelector::render(sf::RenderTarget& target) {
 	this->hide_btn->render(target);
 }
 
+
+
+
+gui::TextLabel::TextLabel(
+	std::string name, 
+	float x, float y, uint64_t z_index, 
+	float width, float height, unsigned charSize, sf::Font& font, std::string text) : font(font), text(font, text, charSize)
+{
+	this->position = { x,y };
+	this->size = { width, height };
+	this->z_index = z_index;
+	this->charSize = charSize;
+
+	this->text.setPosition(this->position);
+	//this->text.set
+
+	this->fabricateId();
+	this->mapFunctionToString();
+
+	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+
+	this->name = name;
+}
+
+gui::TextLabel::~TextLabel()
+{
+}
+
+void gui::TextLabel::reposition(float newX, float newY)
+{
+	this->position = { newX, newY };
+	this->text.setPosition(this->position);
+}
+
+void gui::TextLabel::resize(float newWidth, float newHeight)
+{
+	this->size = { newWidth, newHeight };
+}
+
+void gui::TextLabel::setTextColor(std::string targetColor, sf::Color color)
+{
+	this->colors[targetColor] = color;
+}
+
+void gui::TextLabel::update(const sf::Vector2f& mousePos)
+{
+	this->updateTween();
+}
+
+void gui::TextLabel::render(sf::RenderTarget& target)
+{
+	target.draw(this->text);
+}

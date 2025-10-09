@@ -1,12 +1,12 @@
 #include "stdafx.h"
 #include "PauseMenu.h"
 
-PauseMenu::PauseMenu(sf::RenderWindow& window, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture)
+PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture)
 	: font(font), menu_text(font) {
 	this->background.setSize(
 		sf::Vector2f(
-			static_cast<float>(window.getSize().x),
-			static_cast<float>(window.getSize().y)
+			static_cast<float>(baseResolution.size.x),
+			static_cast<float>(baseResolution.size.y)
 		)
 	);
 
@@ -14,10 +14,10 @@ PauseMenu::PauseMenu(sf::RenderWindow& window, sf::Font& font, const float& tile
 
 	gui_manager.addFrame(
 		"PAUSE_MENU_FRAME",
-		static_cast<float>(window.getSize().x) / 2.f - static_cast<float>(window.getSize().x) / 8.f,
+		static_cast<float>(baseResolution.size.x) / 2.f - static_cast<float>(baseResolution.size.x) / 8.f, 1,
 		30.f,
-		static_cast<float>(window.getSize().x) / 4.f,
-		static_cast<float>(window.getSize().y) - 90.f,
+		static_cast<float>(baseResolution.size.x) / 4.f,
+		static_cast<float>(baseResolution.size.y) - 90.f,
 		tileWidth,
 		frameTexture
 	);
@@ -55,17 +55,17 @@ void PauseMenu::addButton(const std::string name, float y, const std::string tex
 
 	gui_manager.addTextButton(
 		name,
-		std::make_shared<gui::TextButton>(
-			gui::TextButton(
-			x, y, width, height,
-			&this->font, text,
-			gui::button_info(
+		x, y, 1, width, height,
+		this->font, text,
+		12
+	);
+
+	/*
+	gui::button_info(
 				20,
 				sf::Color(70, 70, 70, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 				sf::Color(70, 70, 70, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 50))
-			)
-		)
-	);
+			)*/
 }
 
 void PauseMenu::update(const sf::Vector2f& mousePos) {

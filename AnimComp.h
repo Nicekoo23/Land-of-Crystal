@@ -1,10 +1,5 @@
 #pragma once
 
-enum PlayType {
-	PLAY_ONCE = 0,
-	LOOP = 1,
-};
-
 struct AnimComp
 {
 private:
@@ -140,7 +135,7 @@ public:
 
 	// the animation linked to the entry is not a duplicate but the original animation, that means that its 'done' member variable updates if other entries are playing this animation as well
 	// we need to check if this animation is the current one about to or is being played, then we can guarantee that the 'done' variable has the correct info
-	// if it is not the first animation, it has not been played and any info in 'done' is irrelevant and we always return false
+	// if it is not the first animation, then it has not been played and any info in 'done' is irrelevant and we always return false
 	const bool isDone(const uint64_t internal_anim_id);
 
 	// funcs
@@ -150,7 +145,7 @@ public:
 	);
 
 	//returns the internal animation id, useful for searching this animation
-	uint64_t addToQueue(const std::string animID, bool isPriority, unsigned short playType, unsigned short repeatTimes = 1);
+	const uint64_t addToQueue(const std::string animID, bool isPriority, unsigned short playType, unsigned short repeatTimes = 1);
 
 	bool isQueuePlayed();
 

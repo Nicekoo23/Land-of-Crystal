@@ -21,7 +21,7 @@ void GameState::initKeybinds() {
 }
 
 void GameState::initPauseMenu() {
-	this->pmenu = new PauseMenu(*this->stateData->window, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
@@ -29,12 +29,12 @@ void GameState::initButtons()
 {
 	gui_manager.addImageButton(
 		"ENTER_BATTLE",
-		{ 100, 680 }, { 512, 108 },
+		{ 100, 680 }, 1, { 512, 108 },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 128, 32 }, this->textures["PLAY_BUTTON_ATLAS"]
 	);
 
-	gui_manager.addTextObject("CURSOR_TEXT", "meow", this->font, 12, { 0.f, 0.f }, { 1.f, 1.f }, sf::Color::White);
+	gui_manager.addTextLabel("CURSOR_TEXT", 0.f, 0.f, 1, 1.f, 1.f, 12, this->font, "meow");
 }
 
 void GameState::initTextures() {
@@ -141,7 +141,7 @@ void GameState::updatePlayerInput(const float& dt) {
 			}
 		}
 
-		gui_manager.textObjects["CURSOR_TEXT"]->setString(ss.str());
+		gui_manager.textLabels["CURSOR_TEXT"]->setString(ss.str());
 	}
 
 	if (InputManager::returnKeyAction(sf::Keyboard::Key::Num1) == INPUT_PRESSED) {
@@ -152,7 +152,7 @@ void GameState::updatePlayerInput(const float& dt) {
 		EntityManager::switchPlayer("The Two");
 	}
 
-	gui_manager.textObjects["CURSOR_TEXT"]->setPosition({ mousePosView.x + 20.f, mousePosView.y - 30.f });
+	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 20.f, mousePosView.y - 30.f);
 }
 
 void GameState::updateButtons()

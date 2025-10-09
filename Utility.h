@@ -1,5 +1,10 @@
 #pragma once
 
+enum PlayType {
+	PLAY_ONCE = 0,
+	LOOP = 1,
+};
+
 struct xorshiftr128plus_state {
 	uint64_t s[2]; // seeds
 
