@@ -27,6 +27,6 @@ public:
 	void takeTimeStamp();
 	
 	// returns in milliseconds
-	double getElapsedTimeSinceStamp();
+	int getElapsedTimeSinceStamp();
 	//bool hasOneSecondElapsedSinceStamp();
 };

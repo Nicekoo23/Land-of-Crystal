@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "PauseMenu.h"
 
-PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture)
-	: font(font), menu_text(font) {
+PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture, sf::RenderTarget& target)
+	: font(font), menu_text(font), gui_manager(target) {
 	this->background.setSize(
 		sf::Vector2f(
 			static_cast<float>(baseResolution.size.x),
@@ -13,16 +13,16 @@ PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float&
 	this->background.setFillColor(sf::Color(20, 20, 20, 100));
 
 	gui_manager.addFrame(
-		"PAUSE_MENU_FRAME",
-		static_cast<float>(baseResolution.size.x) / 2.f - static_cast<float>(baseResolution.size.x) / 8.f, 1,
-		30.f,
-		static_cast<float>(baseResolution.size.x) / 4.f,
-		static_cast<float>(baseResolution.size.y) - 90.f,
+		{ "PAUSE_MENU_FRAME",
+		{static_cast<float>(baseResolution.size.x) / 2.f - static_cast<float>(baseResolution.size.x) / 8.f, 30.f},
+		1,
+		{static_cast<float>(baseResolution.size.x) / 4.f,
+		static_cast<float>(baseResolution.size.y) - 90.f} },
 		tileWidth,
 		frameTexture
 	);
 
-	gui_manager.frames["PAUSE_MENU_FRAME"]->setColor(sf::Color(255, 255, 255, 200));
+	gui_manager.frames["PAUSE_MENU_FRAME"]->recolor(sf::Color(255, 255, 255, 200));
 
 	this->menu_text.setFillColor(sf::Color(255, 255, 255, 200));
 	this->menu_text.setCharacterSize(30);
@@ -45,7 +45,7 @@ PauseMenu::~PauseMenu() {
 //}
 
 const bool PauseMenu::isButtonPressed(const std::string name) {
-	return gui_manager.textButtons[name]->isPressed();
+	return false;
 }
 
 void PauseMenu::addButton(const std::string name, float y, const std::string text) {
@@ -54,8 +54,8 @@ void PauseMenu::addButton(const std::string name, float y, const std::string tex
 	float x = gui_manager.frames["PAUSE_MENU_FRAME"]->getPosition().x + gui_manager.frames["PAUSE_MENU_FRAME"]->getSize().x / 2.f - width / 2.f;
 
 	gui_manager.addTextButton(
-		name,
-		x, y, 1, width, height,
+		{ name,
+		{x, y}, 1, {width, height} },
 		this->font, text,
 		12
 	);

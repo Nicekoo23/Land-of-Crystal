@@ -21,20 +21,29 @@ void GameState::initKeybinds() {
 }
 
 void GameState::initPauseMenu() {
-	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"], *this->stateData->renderTexture);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
 void GameState::initButtons()
 {
 	gui_manager.addImageButton(
-		"ENTER_BATTLE",
-		{ 100, 680 }, 1, { 512, 108 },
+		{ "ENTER_BATTLE",
+		{ 100, 680 }, 1, { 512, 108 } },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 128, 32 }, this->textures["PLAY_BUTTON_ATLAS"]
 	);
 
-	gui_manager.addTextLabel("CURSOR_TEXT", 0.f, 0.f, 1, 1.f, 1.f, 12, this->font, "meow");
+	auto fn = [&]() {
+		std::cout << "Entering" << "\n";
+		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
+		this->stateData->states->push(new BattleState(this->stateData, this->font));
+		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
+	};
+
+	gui_manager.imageButtons["ENTER_BATTLE"]->subscribeToPressEvent(fn);
+
+	gui_manager.addTextLabel({ "CURSOR_TEXT", {0.f, 0.f}, 1, {1.f, 1.f} }, 12, this->font, "meow");
 }
 
 void GameState::initTextures() {
@@ -78,7 +87,7 @@ void GameState::initPlayers() {
 }
 
 GameState::GameState(StateData* stateData) :
-	State(stateData) {
+	State(stateData), gui_manager(*stateData->renderTexture) {
 	std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
 
 	this->initFonts();
@@ -141,7 +150,7 @@ void GameState::updatePlayerInput(const float& dt) {
 			}
 		}
 
-		gui_manager.textLabels["CURSOR_TEXT"]->setString(ss.str());
+		gui_manager.textLabels["CURSON_TEXT"]->setString(ss.str());
 	}
 
 	if (InputManager::returnKeyAction(sf::Keyboard::Key::Num1) == INPUT_PRESSED) {
@@ -152,19 +161,12 @@ void GameState::updatePlayerInput(const float& dt) {
 		EntityManager::switchPlayer("The Two");
 	}
 
-	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 20.f, mousePosView.y - 30.f);
+	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
 }
 
 void GameState::updateButtons()
 {
 	gui_manager.update(this->mousePosView, 0.f);
-
-	if (gui_manager.imageButtons["ENTER_BATTLE"]->isPressed()) {
-		std::cout << "Entering" << "\n";
-		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
-		this->stateData->states->push(new BattleState(this->stateData, this->font));
-		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
-	}
 }
 
 void GameState::updatePauseMenuButtons(const float& dt) {

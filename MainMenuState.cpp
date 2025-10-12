@@ -48,8 +48,8 @@ void MainMenuState::initKeybinds() {
 void MainMenuState::initButtons() {
 	// initialize game state button
 	guiManager.addImageButton(
-		"GAME_STATE",
-		{ 100, 480 }, 1, { 512, 108 },
+		{ "GAME_STATE",
+		{ 100, 480 }, 1, { 512, 108 } },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 128, 32 },
 		this->textures["PLAY_BUTTON_ATLAS"]
@@ -57,8 +57,8 @@ void MainMenuState::initButtons() {
 
 	// initialize setting state button
 	guiManager.addTextButton(
-		"SETTINGS_STATE",
-		100, 580, 1, 250, 50,
+		{ "SETTINGS_STATE",
+		{100, 580}, 1, {250, 50} },
 		this->font, "Settings",
 		12
 	);
@@ -71,8 +71,8 @@ void MainMenuState::initButtons() {
 
 	// initialize exit state button
 	guiManager.addTextButton(
-		"EXIT_STATE",
-		90, 880, 1, 250, 50,
+		{ "EXIT_STATE",
+		{90, 880}, 1, {250, 50} },
 		this->font, "Exit",
 		12
 	);
@@ -85,11 +85,43 @@ void MainMenuState::initButtons() {
 
 	// initialize editor state button
 	guiManager.addTextButton(
-		"EDITOR_STATE",
-		90, 680, 1, 250, 50,
+		{ "EDITOR_STATE",
+		{90, 680}, 1, {250, 50} },
 		this->font, "Editor",
 		12
 	);
+
+	std::cout << "PRE DONE" << "\n";
+
+	auto fn_game = [&]() {
+		this->stateData->states->push(new GameState(this->stateData));
+	};
+	//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
+
+	auto fn_setting = [&]() {
+		this->stateData->states->push(new SettingsState(this->stateData, this->font));
+	};
+
+	auto fn_editor = [&]() {
+		this->stateData->states->push(new EditorState(this->stateData, this->font));
+	};
+
+	auto fn_end = [&]() {
+		this->endState();
+	};
+
+	guiManager.imageButtons["GAME_STATE"]->subscribeToPressEvent(fn_game);
+
+	std::cout << "GAME BUTTON DONE" << "\n";
+
+	guiManager.textButtons["SETTINGS_STATE"]->subscribeToPressEvent(fn_setting);
+
+	std::cout << "SETTING BUTTON DONE" << "\n";
+
+	guiManager.textButtons["EDITOR_STATE"]->subscribeToPressEvent(fn_editor);
+	guiManager.textButtons["EXIT_STATE"]->subscribeToPressEvent(fn_end);
+
+	std::cout << "FIRST DONE" << "\n";
 
 	/*
 	gui::button_info(30,
@@ -105,12 +137,16 @@ void MainMenuState::initButtons() {
 }
 
 MainMenuState::MainMenuState(StateData* state_data) :
-	State(state_data) {
-	std::cout << "MMSTATE" <<this->stateData->states->size() << std::endl;
+	State(state_data), guiManager(*state_data->renderTexture) {
+	std::cout << "MAIN MENU STATE " <<this->stateData->states->size() << "\n";
+
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();
 	this->initKeybinds();
+
+	std::cout << "init buttons" << "\n";
+
 	this->initButtons();
 }
 
@@ -124,24 +160,6 @@ void MainMenuState::updateInput(const float& dt) {
 
 void MainMenuState::updateButtons() {
 	guiManager.update(this->mousePosView, 0.f);
-
-	if (guiManager.imageButtons["GAME_STATE"]->isPressed()) {
-		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
-		this->stateData->states->push(new GameState(this->stateData));
-		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
-	}
-
-	if (guiManager.textButtons["SETTINGS_STATE"]->isPressed()) {
-		this->stateData->states->push(new SettingsState(this->stateData, this->font));
-	}
-
-	if (guiManager.textButtons["EDITOR_STATE"]->isPressed()) {
-		this->stateData->states->push(new EditorState(this->stateData, this->font));
-	}
-
-	if (guiManager.textButtons["EXIT_STATE"]->isPressed()) {
-		this->endState();
-	}
 }
 
 void MainMenuState::update(const float& dt) {

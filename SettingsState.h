@@ -1,7 +1,7 @@
 #pragma once
 
 #include "State.h"
-#include "Gui.h"
+#include "GUIManager.h"
 
 class SettingsState 
 	: public State 
@@ -11,7 +11,7 @@ private:
 	sf::RectangleShape background;
 	sf::Font font;
 
-	std::map<std::string, gui::Button*> buttons;
+	gui::GuiManager gui_manager;
 	std::map<std::string, gui::DropDownList*> dropDownLists;
 
 	sf::Text optionsText;

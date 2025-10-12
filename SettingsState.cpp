@@ -40,9 +40,9 @@ void SettingsState::initKeybinds() {
 }
 
 void SettingsState::initGui() {
-	this->buttons["BACK"] = new gui::TextButton(
-		"BACK",
-		1600, 880, 1, 250, 50,
+	gui_manager.addTextButton(
+		{ "BACK",
+		{1600, 880}, 1, {250, 50} },
 		this->font, "Back",
 		50
 	);
@@ -53,9 +53,9 @@ void SettingsState::initGui() {
 			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
 		)*/
 
-	this->buttons["APPLY"] = new gui::TextButton(
-		"APPLY",
-		1300, 880, 1, 250, 50,
+	gui_manager.addTextButton(
+		{ "APPLY",
+		{1300, 880}, 1, {250, 50} },
 		this->font, "Apply",
 		50
 	);
@@ -65,6 +65,24 @@ void SettingsState::initGui() {
 			sf::Color(100, 100, 100, 0), sf::Color(150, 150, 150, 0), sf::Color(20, 20, 20, 0),
 			sf::Color(100, 100, 100, 200), sf::Color(200, 200, 200, 255), sf::Color(20, 20, 20, 200)
 		)*/
+
+	auto fn_back = [&]() {
+		this->endState();
+	};
+
+	auto fn_apply = [&]() {
+		this->stateData->gfxSettings->resolution = this->modes[this->dropDownLists["RESOLUTION"]->getActiveElementID()];
+
+		//std::cout << "INDEX : " << this->dropDownLists["RESOLUTION"]->getActiveElementID() << "\n";
+		//std::cout << "SIZE X : " << this->modes[this->dropDownLists["RESOLUTION"]->getActiveElementID()].size.x << "\n";
+		this->stateData->window->create(this->stateData->gfxSettings->resolution, this->stateData->gfxSettings->title, sf::Style::Default);
+
+		//delete this->stateData->renderTexture;
+		//this->stateData->renderTexture = new sf::RenderTexture(this->stateData->gfxSettings->resolution.size);
+	};
+
+	this->gui_manager.textButtons["BACK"]->subscribeToPressEvent(fn_back);
+	this->gui_manager.textButtons["APPLY"]->subscribeToPressEvent(fn_apply);
 
 	std::vector<std::string> modes_str;
 	for (auto& i : this->modes) {
@@ -85,7 +103,7 @@ void SettingsState::initText() {
 }
 
 SettingsState::SettingsState(StateData* stateData, sf::Font& font)
-	: State(stateData), optionsText(font) {
+	: State(stateData), optionsText(font), gui_manager(*stateData->renderTexture) {
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();
@@ -95,10 +113,7 @@ SettingsState::SettingsState(StateData* stateData, sf::Font& font)
 }
 
 SettingsState::~SettingsState() {
-	auto it = this->buttons.begin();
-	for (it = this->buttons.begin(); it != this->buttons.end(); ++it) {
-		delete it->second;
-	}
+	gui_manager.~GuiManager();
 
 	auto it2 = this->dropDownLists.begin();
 	for (it2 = this->dropDownLists.begin(); it2 != this->dropDownLists.end(); ++it2) {
@@ -113,24 +128,7 @@ void SettingsState::updateInput(const float& dt) {
 }
 
 void SettingsState::updateGui(const float& dt) {
-	for (auto& it : this->buttons) {
-		it.second->update(this->mousePosView);
-	}
-
-	if (this->buttons["BACK"]->isPressed()) {
-		this->endState();
-	}
-
-	if (this->buttons["APPLY"]->isPressed()) {
-		this->stateData->gfxSettings->resolution = this->modes[this->dropDownLists["RESOLUTION"]->getActiveElementID()];
-
-		//std::cout << "INDEX : " << this->dropDownLists["RESOLUTION"]->getActiveElementID() << "\n";
-		//std::cout << "SIZE X : " << this->modes[this->dropDownLists["RESOLUTION"]->getActiveElementID()].size.x << "\n";
-		this->stateData->window->create(this->stateData->gfxSettings->resolution, this->stateData->gfxSettings->title, sf::Style::Default);
-
-		//delete this->stateData->renderTexture;
-		//this->stateData->renderTexture = new sf::RenderTexture(this->stateData->gfxSettings->resolution.size);
-	}
+	gui_manager.update(this->mousePosView, dt);
 
 	for (auto& it : this->dropDownLists) {
 		it.second->updateKeytime(dt);
@@ -145,12 +143,10 @@ void SettingsState::update(const float& dt) {
 }
 
 void SettingsState::renderGui(sf::RenderTarget& target) {
-	for (auto& it : this->buttons) {
-		it.second->render(target);
-	}
+	gui_manager.render(target);
 
 	for (auto& it : this->dropDownLists) {
-		it.second->render(target);
+		it.second->render(gui_manager.renderer);
 	}
 }
 

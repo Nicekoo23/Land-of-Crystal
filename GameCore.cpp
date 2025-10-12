@@ -68,9 +68,9 @@ void GameCore::initStateData() {
 }
 
 void GameCore::initStates() {
-    std::cout << "STARTSTATE" << this->stateData.states->size() << std::endl;
+    std::cout << "STARTSTATE " << this->stateData.states->size() << "\n";
     this->states.push(new MainMenuState(&this->stateData));
-    std::cout << "STARTSTATE" << this->stateData.states->size() << std::endl;
+    std::cout << "STARTSTATE_2 " << this->stateData.states->size() << "\n";
 }
 
 // Constructor/Destructor
@@ -92,7 +92,7 @@ GameCore::~GameCore() {
 }
 
 void GameCore::endApplication() {
-    std::cout << "MMSTATE" << this->stateData.states->size() << std::endl;
+    std::cout << "ENDING APPLICATION, STACK SIZE: " << this->stateData.states->size() << std::endl;
     std::cout << "Ending Application" << "\n";
 }
 

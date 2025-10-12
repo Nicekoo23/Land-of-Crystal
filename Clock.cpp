@@ -27,11 +27,11 @@ void ClockComp::takeTimeStamp()
 	this->timeStamp = Clock::getTimeStampNow();
 }
 
-double ClockComp::getElapsedTimeSinceStamp()
+int ClockComp::getElapsedTimeSinceStamp()
 {
 	auto diff = (std::chrono::steady_clock::now() - this->timeStamp);
 	auto diffdelta = time_duration(diff).count();
 
-	//std::cout << "DURATION : " << diffdelta << "\n";
-	return diffdelta;
+	//std::cout << "DURATION : " << intdelta << "\n";
+	return static_cast<int>(diffdelta);
 }

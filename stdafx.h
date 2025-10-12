@@ -4,6 +4,8 @@
 
 //Core
 
+#define _USE_MATH_DEFINES
+
 #include <queue>
 #include <algorithm>
 #include <deque>
@@ -28,6 +30,8 @@
 #include <climits>
 #include <array>
 #include <tuple>
+#include <math.h>
+#include <variant>
 
 //SFML
 

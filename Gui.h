@@ -48,19 +48,64 @@ namespace gui {
 	};
 	*/
 
+	class GuiRenderer
+	{
+		std::multimap<float, sf::Drawable*> drawables;
+		//sf::RenderTarget& target;
+
+	public:
+
+		GuiRenderer(sf::RenderTarget& target) {};
+
+		void addToRender(float zindex, sf::Drawable* toDraw)
+		{
+			drawables.insert({ zindex, toDraw });
+		}
+
+		void render(sf::RenderTarget& target)
+		{
+			for (auto itr : drawables)
+				target.draw(*itr.second);
+
+			drawables.clear();
+		}
+	};
+
+	//typedef std::variant<float, sf::Vector2f, sf::Vector3f, sf::Color, std::string> vrnt;
+	//typedef std::function<void(std::string, float, sf::Vector2f, sf::Vector3f, sf::Color)> mod_fn;
+
+	struct Delegate
+	{
+		std::function<void()> onCreate;
+		std::function<void()> onUpdate;
+		std::function<void()> onTweenUpdate;
+		std::function<void()> onTweenFinished;
+		std::function<void()> onRender;
+		std::function<void()> onDestroy;
+	};
+
+	struct ButtonDelegate : public Delegate
+	{
+		std::function<void()> onPress;
+		std::function<void()> onHover;
+	};
+
 	class UIObject {
+		friend class GuiManager;
 	protected:
 		typedef std::function<void(UIObject&, float, float)> func_modifier;
 
 		sf::RectangleShape shape;
 
 		sf::Vector2f position, size;
-		uint64_t internal_id, local_id, z_index;
+		uint64_t internal_id, z_index;
 
-		std::map<std::string, func_modifier> function_map;
+		Delegate eventCallbacks;
+
+		std::unordered_map<std::string, func_modifier> function_map;
 		std::unordered_map<std::string, sf::Color> colors;
 
-		std::string name;
+		//std::string name;
 
 		void mapFunctionToString()
 		{
@@ -72,19 +117,14 @@ namespace gui {
 			this->internal_id = Randomizer::getRandomNumber();
 		}
 
+		virtual void setupDefaultColors() = 0;
 		virtual void updateTween()
 		{
 			this->tweenComp->playQueue(0.f);
-
-			if (this->tweenComp->isSameId(this->internal_id) == true)
-			{
-				this->function_map[this->tweenComp->getTweenedProperty()](*this, this->tweenComp->getValue(), this->tweenComp->getValue());
-			}
 		};
-		virtual void setupDefaultColors() = 0;
 
 	public:
-		std::shared_ptr<TweenComp> tweenComp;
+		std::shared_ptr<twn::TweenComp> tweenComp;
 
 		[[nodiscard]] sf::Vector2f getPosition() const
 		{
@@ -98,27 +138,39 @@ namespace gui {
 		{
 			return this->internal_id;
 		}
-		[[nodiscard]] const uint64_t getLocalId() const
-		{
-			return this->local_id;
-		}
 		[[nodiscard]] const uint64_t getZindex() const
 		{
 			return this->z_index;
 		}
-		[[nodiscard]] const std::string getName() const
+
+		void subscribeToRenderEvent(std::function<void()> onRender)
 		{
-			return this->name;
+			this->eventCallbacks.onRender = onRender;
+		}
+		void subscribeToCreateEvent(std::function<void()> onCreate)
+		{
+			this->eventCallbacks.onCreate = onCreate;
+		}
+		void subscribeToUpdateEvent(std::function<void()> onUpdate)
+		{
+			this->eventCallbacks.onUpdate = onUpdate;
+		}
+		void subscribeToTweenUpdateEvent(std::function<void()> onTweenUpdate)
+		{
+			this->eventCallbacks.onTweenUpdate = onTweenUpdate;
+		}
+		void subscribeToTweenFinishedEvent(std::function<void()> onTweenFinished)
+		{
+			this->eventCallbacks.onTweenFinished = onTweenFinished;
+		}
+		void subscribeToDestroyEvent(std::function<void()> onDestroy)
+		{
+			this->eventCallbacks.onDestroy = onDestroy;
 		}
 
 		virtual void addColor(std::string targetName, sf::Color color)
 		{
 			this->colors[targetName] = color;
-		}
-
-		void setId(const uint64_t id)
-		{
-			this->local_id = id;
 		}
 
 		virtual void reposition(float xPos, float yPos) = 0
@@ -133,10 +185,32 @@ namespace gui {
 
 			this->size = { width, height };
 		}
-		//virtual void recolor(std::string target)
+		virtual void recolor(sf::Color color) = 0
+		{
+			this->shape.setFillColor(color);
+		}
+
+		void updateFromTween(std::string prop, float a, float b, float c, float d)
+		{
+			if (this->tweenComp->isSameId(this->internal_id) == true)
+			{
+				if (prop == "Reposition")
+				{
+					this->function_map["Reposition"](*this, a, b);
+				}
+				else if (prop == "Resize")
+				{
+					this->function_map["Resize"](*this, a, b);
+				}
+				else if (prop == "Recolor")
+				{
+					this->recolor({ (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d });
+				}
+			}
+		};
 
 		virtual void update(const sf::Vector2f& mousePos) = 0;
-		virtual void render(sf::RenderTarget& target) = 0;
+		virtual void render(gui::GuiRenderer& target) = 0;
 	};
 
 	//////////////////////////////////////////////////////////////////
@@ -180,10 +254,10 @@ namespace gui {
 
 		void reposition(float newX, float newY);
 		void resize(float newWidth, float newHeight);
-		void setColor(sf::Color color);
+		void recolor(sf::Color color);
 
 		void update(const sf::Vector2f& mousePos);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 
 
@@ -216,10 +290,11 @@ namespace gui {
 
 		void reposition(float newX, float newY);
 		void resize(float newWidth, float newHeight);
+		void recolor(sf::Color color);
 		void setTextColor(std::string targetColor, sf::Color color);
 
 		void update(const sf::Vector2f& mousePos);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 
 
@@ -243,19 +318,27 @@ namespace gui {
 			colors["OUTLINE_HOVER_COLOR"] = sf::Color::White;
 			colors["OUTLINE_ACTIVE_COLOR"] = sf::Color::White;
 		}
-	public:
-		//Accessors
-		virtual const bool isPressed() const = 0;
 
+		ButtonDelegate eventCallbacks;
+	public:
 		//Modifiers
 		// targetName - the target on which color will be applied
-		virtual void addColor(std::string targetName, sf::Color color)
+		virtual void setColor(std::string targetName, sf::Color color)
 		{
 			this->colors[targetName] = color;
 		}
 
+		void subscribeToPressEvent(std::function<void()> onPress)
+		{
+			this->eventCallbacks.onPress = onPress;
+		}
+		void subscribeToHoverEvent(std::function<void()> onHover)
+		{
+			this->eventCallbacks.onHover = onHover;
+		}
+
 		virtual void update(const sf::Vector2f& mousePos) = 0;
-		virtual void render(sf::RenderTarget& target) = 0;
+		virtual void render(gui::GuiRenderer& target) = 0;
 	};
 
 
@@ -278,17 +361,16 @@ namespace gui {
 		~TextButton();
 
 		//Accessors
-		const bool isPressed() const;
 		const std::string getText() const;
 
 		//Modifiers
 		void reposition(float newX, float newY);
 		void resize(float width, float height);
-
+		void recolor(sf::Color color);
 		void setText(const std::string text);
 
 		void update(const sf::Vector2f& mousePos);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 
 
@@ -318,14 +400,14 @@ namespace gui {
 		~ImageButton();
 
 		//Accessors
-		const bool isPressed() const;
 
 		//Modifiers
 		void reposition(float newX, float newY);
 		void resize(float width, float height);
+		void recolor(sf::Color color);
 
 		void update(const sf::Vector2f& mousePos);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 
 
@@ -338,6 +420,8 @@ namespace gui {
 	private:
 		float keytime;
 		float keytimeMax;
+
+		short unsigned id;
 
 		sf::Font& font;
 		gui::TextButton* activeElement;
@@ -362,10 +446,11 @@ namespace gui {
 
 		void reposition(float newX, float newY);
 		void resize(float width, float height);
+		void recolor(sf::Color color);
 
 		void updateKeytime(const float& dt);
 		void update(const sf::Vector2f& mousePos);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 
 
@@ -405,9 +490,10 @@ namespace gui {
 
 		void reposition(float newX, float newY);
 		void resize(float width, float height);
+		void recolor(sf::Color color);
 
 		void update(const sf::Vector2f& mousePosWindow);
-		void render(sf::RenderTarget& target);
+		void render(gui::GuiRenderer& target);
 	};
 };
 

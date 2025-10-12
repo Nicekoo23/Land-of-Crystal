@@ -27,3 +27,23 @@ struct xorshiftr {
 	}
 };
 
+namespace constants {
+	constexpr const double BASE_DAMAGE = 40.f;
+};
+
+namespace stats
+{
+	typedef double ATK;
+	typedef double DEF;
+
+	class StatSystem {
+	public:
+		static double damageFromStats(ATK usr_atk, DEF opp_def)
+		{
+			return std::ceil(std::pow(2, usr_atk - opp_def) * constants::BASE_DAMAGE);
+		}
+
+
+	};
+};
+

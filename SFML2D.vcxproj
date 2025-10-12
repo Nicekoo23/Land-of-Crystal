@@ -156,6 +156,7 @@
     <ClCompile Include="Clock.cpp" />
     <ClCompile Include="BattleEntity.cpp" />
     <ClCompile Include="EntityManager.cpp" />
+    <ClCompile Include="Events.cpp" />
     <ClCompile Include="GraphicsSettings.cpp" />
     <ClCompile Include="Gui.cpp" />
     <ClCompile Include="Core.cpp" />
@@ -195,6 +196,7 @@
     <ClInclude Include="Clock.h" />
     <ClInclude Include="BattleEntity.h" />
     <ClInclude Include="EntityManager.h" />
+    <ClInclude Include="Events.h" />
     <ClInclude Include="GameCore.h" />
     <ClInclude Include="GraphicsSettings.h" />
     <ClInclude Include="Gui.h" />

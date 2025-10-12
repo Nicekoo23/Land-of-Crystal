@@ -50,7 +50,7 @@ void EditorState::initKeybinds() {
 }
 
 void EditorState::initGui() {
-	gui_manager.addTextLabel("CURSOR_TEXT", 0.0f, 0.0f, 1, 1.f, 1.f, 12, this->font, "meow");
+	gui_manager.addTextLabel({ "CURSOR_TEXT", {0.0f, 0.0f}, 1, {1.f, 1.f} }, 12, this->font, "meow");
 
 	/*this->buttons["SAVE_BUTTON"] = new gui::ImageButton(
 		20, 104, 64, 64,
@@ -92,7 +92,7 @@ void EditorState::initGui() {
 }
 
 void EditorState::initPauseMenu() {
-	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"], *this->stateData->renderTexture);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
@@ -102,7 +102,7 @@ void EditorState::initTileMap() {
 }
 
 EditorState::EditorState(StateData* stateData, sf::Font& font) :
-	State(stateData) {
+	State(stateData), gui_manager(*stateData->renderTexture) {
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();
@@ -182,8 +182,8 @@ void EditorState::updateGui() {
 	std::stringstream ss;
 	ss << this->mousePosView.x << " " << mousePosView.y << "\n" << this->textureRect.position.x << " " << this->textureRect.position.y;
 
-	gui_manager.textLabels["CURSOR_TEXT"]->setString(ss.str());
-	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
+	gui_manager.textLabels["CURSON_TEXT"]->setString(ss.str());
+	gui_manager.textLabels["CURSON_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
 }
 
 void EditorState::updatePauseMenuButtons(const float& dt) {
@@ -216,7 +216,7 @@ void EditorState::renderGui(sf::RenderTarget& target) {
 	if (!this->texSelector->getActive())
 		target.draw(this->selectorRect);
 	
-	this->texSelector->render(target);
+	this->texSelector->render(gui_manager.renderer);
 
 	//target.draw(this->cursorText);
 }

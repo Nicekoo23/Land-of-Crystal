@@ -3,6 +3,14 @@
 #include "Gui.h"
 
 namespace gui {
+	struct UI_Info
+	{
+		std::string name;
+		sf::Vector2f pos;
+		uint64_t zindex;
+		sf::Vector2f size;
+	};
+
 	struct GuiManager {
 	private:
 		/*struct Comparator {
@@ -40,45 +48,55 @@ namespace gui {
 			return dst;
 		}*/
 
+		//std::multimap<uint64_t, std::shared_ptr<gui::UIObject>> sortedElements;
+
+		/*std::shared_ptr<gui::UIObject> findInSorted(std::string name)
+		{
+			for (auto itr : sortedElements)
+			{
+				if (itr.second->getName() == name)
+					return itr.second;
+			}
+		}*/
+
 		std::map<std::string, sf::Texture> textures;
-		std::multimap<uint64_t, std::shared_ptr<gui::UIObject>, std::greater<uint64_t>> sortedElements;
 
 	public:
-		//std::unordered_map<std::string, std::shared_ptr<gui::UIObject>> uiObjects;
+		//std::unordered_map<std::string, std::unique_ptr<gui::UIObject>> uiObjects;
+		//std::unordered_map<std::string, gui::mod_fn> ui_modifiers;
+		gui::GuiRenderer renderer;
 
-		std::unordered_map<std::string, std::shared_ptr<gui::Frame>> frames;
-		std::unordered_map<std::string, std::shared_ptr<gui::TextLabel>> textLabels;
-		std::unordered_map<std::string, std::shared_ptr<gui::Button>> buttons;
-		std::unordered_map<std::string, std::shared_ptr<gui::TextButton>> textButtons;
+		std::unordered_map<std::string, std::unique_ptr<gui::Frame>> frames;
+		std::unordered_map<std::string, std::unique_ptr<gui::TextLabel>> textLabels;
+		std::unordered_map<std::string, std::unique_ptr<gui::Button>> buttons;
+		std::unordered_map<std::string, std::unique_ptr<gui::TextButton>> textButtons;
 		std::unordered_map<std::string, std::shared_ptr<gui::ImageButton>> imageButtons;
-		std::unordered_map<std::string, std::shared_ptr<gui::DropDownList>> dropDownLists;
-		std::unordered_map<std::string, std::shared_ptr<gui::TextureSelector>> imageSelectors;
+		std::unordered_map<std::string, std::unique_ptr<gui::DropDownList>> dropDownLists;
+		std::unordered_map<std::string, std::unique_ptr<gui::TextureSelector>> imageSelectors;
 
-		GuiManager();
+		GuiManager(sf::RenderTarget& target);
 		~GuiManager();
 
-		void addFrame(std::string name, float x, float y, uint64_t zindex, float width, float height, const float tileWidth, const sf::Texture& frameTileMap, short unsigned id = 0);
-		void addTextLabel(std::string name,float x, float y, uint64_t z_index,
-			float width, float height,
+		void addFrame(UI_Info info, const float tileWidth, const sf::Texture& frameTileMap, short unsigned id = 0);
+		void addTextLabel(UI_Info info,
 			unsigned charSize, sf::Font& font,
 			std::string text);
-		void addTextButton(std::string name, float x, float y, uint64_t z_index,
-			float width, float height,
+		void addTextButton(UI_Info info,
 			sf::Font& font, std::string text, unsigned charSize,
 			short unsigned id = 0);
-		void addImageButton(
-			std::string name, 
-			sf::Vector2f pos, uint64_t zindex, sf::Vector2f size,
+		void addImageButton(UI_Info info,
 			sf::Color idleColor, sf::Color hoverColor, sf::Color activeColor,
 			sf::Vector2i textureExtent, sf::Texture& actionAtlas
 		);
 		void addDropDownList();
 		void addImageSelector();
 
-		void setTextOfTextLabel(const std::string& name, const std::string& text)
-		{
-			textLabels[name]->setString(text);
-		}
+		//void setTextOfTextLabel(const std::string& name, const std::string& text)
+		//{
+			//textLabels[name]->setString(text);
+		//}
+
+		void removeFrame(std::string name);
 
 		//void updateFrame(std::string name, sf::Vector2f newPos = V2F_NAN, sf::Vector2f newSize = V2F_NAN);
 		//void updateTextObject(std::string name, std::string newText = NULL, sf::Vector2f newPos = V2F_NAN, sf::Vector2f newSize = V2F_NAN);

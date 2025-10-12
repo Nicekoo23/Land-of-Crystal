@@ -56,24 +56,24 @@ void BattleState::initTextures()
 
 void BattleState::initPauseMenu()
 {
-	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"]);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"], *this->stateData->renderTexture);
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
 void BattleState::initGui()
 {
 	gui_manager.addFrame(
-		"MENU_FRAME",
-		100, 800, 1,
-		1600, 200,
+		{ "MENU_FRAME",
+		{100, 800}, 1,
+		{1600, 200}},
 		8,
 		this->textures["MENU_TILE_MAP"]
 	);
 
 	// initialize attack button
 	gui_manager.addImageButton(
-		"ATTACK_BUTTON",
-		{ 100, 650 }, 1, { 128, 128 },
+		{ "ATTACK_BUTTON",
+		{ 100, 650 }, 1, { 128, 128 } },
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["ATTACK_ICON"]
@@ -81,8 +81,8 @@ void BattleState::initGui()
 
 	// initialize item button
 	gui_manager.addImageButton(
-		"ITEM_BUTTON",
-		{ 250, 650 }, 1, { 128, 128 },
+		{ "ITEM_BUTTON",
+		{ 250, 650 }, 1, { 128, 128 }},
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["ITEM_ICON"]
@@ -90,18 +90,69 @@ void BattleState::initGui()
 
 	// initialize magic button
 	gui_manager.addImageButton(
-		"MAGIC_BUTTON",
-		{ 400, 650 }, 2, { 128, 128 },
+		{ "MAGIC_BUTTON",
+		{ 400, 650 }, 2, { 128, 128 }},
 		sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255), sf::Color(255, 255, 255, 255),
 		{ 64, 64 },
 		this->textures["MAGIC_ICON"]
 	);
 
-	this->tweenComp = std::shared_ptr<TweenComp>(
-		new TweenComp()
+	auto func = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["MAGIC_BUTTON"], 
+		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
+
+	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
+		func,
+		gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
+		1,
+		{
+			{400, 650}, {1,1}, sf::Color::White,
+			{800, 650}, {1,1}, sf::Color::Blue
+		},
+		100.f,
+		EASING_LINEAR_IN_OUT,
+		PLAY_ONCE
 	);
 
-	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->addToQueue("Reposition", gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(), 1, gui_manager.imageButtons["MAGIC_BUTTON"]->getPosition().x, 800.f, EASING_IN, EASING_LINEAR);
+	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
+		func,
+		gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
+		1,
+		{
+			{800, 650}, {1,1}, sf::Color::Blue,
+			{400, 650}, {1,1}, sf::Color::White
+		},
+		100.f,
+		EASING_LINEAR_IN_OUT,
+		PLAY_ONCE
+	);
+
+	auto fn = [&]() {
+		std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
+			new AnimationCommand(
+				true,
+				"The One",
+				"Amon",
+				"THE_ONE_ATTACK"
+			)
+			);
+
+		action_queue->pushIntoQueue(command);
+
+		std::cout << "ANIMATION ADDED" << "\n";
+
+		std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
+			new DelayCommand(
+				true,
+				"The One",
+				"Amon",
+				100.f
+			)
+			);
+
+		action_queue->pushIntoQueue(delay);
+	};
+
+	this->gui_manager.imageButtons["MAGIC_BUTTON"]->subscribeToPressEvent(fn);
 }
 
 void BattleState::addPlayers()
@@ -173,7 +224,7 @@ void BattleState::initTurn()
 }
 
 BattleState::BattleState(StateData* stateData, sf::Font& font)
-	: State(stateData), cursorText(font) {
+	: State(stateData), cursorText(font), gui_manager(*stateData->renderTexture) {
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();
@@ -191,16 +242,16 @@ BattleState::BattleState(StateData* stateData, sf::Font& font)
 	this->addPlayers();
 
 	this->gui_manager.addTextLabel(
-		"DEBUG_PLAYER_1",
-		500, 100, 1,
-		1, 1,
+		{ "DEBUG_PLAYER_1",
+		{500, 100}, 1,
+		{1, 1}},
 		12, this->font, "meow_2"
 	);
 
 	this->gui_manager.addTextLabel(
-		"TURN_INFO",
-		700, 100, 1,
-		1, 1,
+		{ "TURN_INFO",
+		{700, 100}, 1,
+		{1, 1}},
 		12, this->font, "meow_2"
 	);
 }
@@ -236,33 +287,6 @@ void BattleState::updateGui()
 
 	if (this->turn_status != TURN_STARTED && this->getTurnType() == TURN_PLAYER)
 	{
-		if (gui_manager.imageButtons["ATTACK_BUTTON"]->isPressed() == true)
-		{
-			std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
-				new AnimationCommand(
-					true,
-					"The One",
-					"Amon",
-					"THE_ONE_ATTACK"
-				)
-			);
-
-			action_queue->pushIntoQueue(command);
-
-			std::cout << "ANIMATION ADDED" << "\n";
-
-			std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
-				new DelayCommand(
-					true,
-					"The One",
-					"Amon",
-					100.f
-				)
-				);
-
-			action_queue->pushIntoQueue(delay);
-		}
-
 		if (InputManager::returnKeyAction(sf::Keyboard::Key::Z) == INPUT_PRESSED)
 		{
 			std::cout << "TURN STARTED" << "\n";
@@ -348,6 +372,43 @@ void BattleState::updateGui()
 	}
 
 	this->gui_manager.textLabels["TURN_INFO"]->setString(ss.str());
+
+	if (this->gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->isQueuePlayed() == true)
+	{
+		auto func = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["MAGIC_BUTTON"],
+			std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
+
+		gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
+			func,
+			gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
+			1,
+			{
+				{400, 650}, {1,1}, sf::Color::White,
+				{800, 650}, {1,1}, sf::Color::Blue
+			},
+			100.f,
+			EASING_LINEAR_IN_OUT,
+			PLAY_ONCE
+		);
+
+		gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
+			func,
+			gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
+			1,
+			{
+				{800, 650}, {1,1}, sf::Color::Blue,
+				{400, 650}, {1,1}, sf::Color::White
+			},
+			100.f,
+			EASING_LINEAR_IN_OUT,
+			PLAY_ONCE
+		);
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key::K) == INPUT_PRESSED)
+	{
+		this->gui_manager.removeFrame("MENU_FRAME");
+	}
 
 	//tweenComp->playQueue(0.f);
 

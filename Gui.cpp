@@ -20,7 +20,7 @@ gui::Frame::Frame(
 	frameCenter(center), frameCenterLeft(centerLeft), frameCenterRight(centerRight),
 	frameTop(top), frameTopLeft(topLeft), frameTopRight(topRight)
 {
-	this->local_id = id;
+	//this->local_id = id;
 	this->tileWidth = tileWidth;
 
 	this->position = { x, y };
@@ -78,9 +78,9 @@ gui::Frame::Frame(
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::Frame::~Frame()
@@ -154,7 +154,7 @@ void gui::Frame::resize(float newWidth, float newHeight)
 	this->reposition(this->position.x, this->position.y);
 }
 
-void gui::Frame::setColor(sf::Color color)
+void gui::Frame::recolor(sf::Color color)
 {
 	frameBottom.setColor(color);
 	frameBottomLeft.setColor(color);
@@ -172,17 +172,20 @@ void gui::Frame::update(const sf::Vector2f& mousePos)
 	this->updateTween();
 }
 
-void gui::Frame::render(sf::RenderTarget& target)
+void gui::Frame::render(gui::GuiRenderer& target)
 {
-	target.draw(frameTopLeft);
-	target.draw(frameTopRight);
-	target.draw(frameBottomLeft);
-	target.draw(frameBottomRight);
-	target.draw(frameCenter);
-	target.draw(frameTop);
-	target.draw(frameBottom);
-	target.draw(frameCenterLeft);
-	target.draw(frameCenterRight);
+	target.addToRender(this->z_index, &frameTopLeft);
+	target.addToRender(this->z_index, &frameTopRight);
+	target.addToRender(this->z_index, &frameBottomLeft);
+	target.addToRender(this->z_index, &frameBottomRight);
+	target.addToRender(this->z_index, &frameCenter);
+	target.addToRender(this->z_index, &frameTop);
+	target.addToRender(this->z_index, &frameBottom);
+	target.addToRender(this->z_index, &frameCenterLeft);
+	target.addToRender(this->z_index, &frameCenterRight);
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }
 
 
@@ -196,7 +199,7 @@ gui::TextButton::TextButton(
 	sf::Font& font, std::string text, unsigned charSize,
 	short unsigned id) : font(font), text(font, text, charSize)
 {
-	this->local_id = id;
+	//this->local_id = id;
 	this->buttonState = BTN_IDLE;
 
 	this->position = { x, y };
@@ -230,20 +233,13 @@ gui::TextButton::TextButton(
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::TextButton::~TextButton()
 {
-}
-
-const bool gui::TextButton::isPressed() const
-{
-	if (this->buttonState == BTN_ACTIVE)
-		return true;
-	return false;
 }
 
 const std::string gui::TextButton::getText() const {
@@ -262,7 +258,13 @@ void gui::TextButton::reposition(float newX, float newY)
 
 void gui::TextButton::resize(float width, float height)
 {
+	//this->shape.setScale();
 
+}
+
+void gui::TextButton::recolor(sf::Color color)
+{
+	this->shape.setFillColor(color);
 }
 
 void gui::TextButton::update(const sf::Vector2f& mousePos)
@@ -270,9 +272,13 @@ void gui::TextButton::update(const sf::Vector2f& mousePos)
 	this->buttonState = BTN_IDLE;
 	if (this->shape.getGlobalBounds().contains(mousePos)) {
 		this->buttonState = BTN_HOVER;
+		if (this->eventCallbacks.onHover)
+			this->eventCallbacks.onHover();
 
 		if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_PRESSED) {
 			this->buttonState = BTN_ACTIVE;
+			if (this->eventCallbacks.onPress)
+				this->eventCallbacks.onPress();
 		}
 	}
 
@@ -331,10 +337,13 @@ void gui::TextButton::update(const sf::Vector2f& mousePos)
 	this->updateTween();
 }
 
-void gui::TextButton::render(sf::RenderTarget& target)
+void gui::TextButton::render(gui::GuiRenderer& target)
 {
-	target.draw(this->shape);
-	target.draw(this->text);
+	target.addToRender(this->z_index, &this->shape);
+	target.addToRender(this->z_index, &this->text);
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }
 
 
@@ -363,7 +372,7 @@ gui::ImageButton::ImageButton(
 	sf::Color idleColor, sf::Color hoverColor, sf::Color activeColor,
 	sf::Texture& idleTexture, sf::Texture& hoverTexture, sf::Texture& activeTexture, short unsigned id)
 	: textureIdle(idleTexture), textureHover(hoverTexture), textureActive(activeTexture) {
-	this->local_id = id;
+	//this->local_id = id;
 	this->buttonState = BTN_IDLE;
 
 	this->position = { x, y };
@@ -382,20 +391,13 @@ gui::ImageButton::ImageButton(
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::ImageButton::~ImageButton() {
 
-}
-
-const bool gui::ImageButton::isPressed() const
-{
-	if (this->buttonState == BTN_ACTIVE)
-		return true;
-	return false;
 }
 
 void gui::ImageButton::reposition(float newX, float newY)
@@ -409,14 +411,23 @@ void gui::ImageButton::resize(float width, float height)
 
 }
 
+void gui::ImageButton::recolor(sf::Color color)
+{
+	this->shape.setFillColor(color);
+}
+
 void gui::ImageButton::update(const sf::Vector2f& mousePos)
 {
 	this->buttonState = BTN_IDLE;
 	if (this->shape.getGlobalBounds().contains(mousePos)) {
 		this->buttonState = BTN_HOVER;
+		if (this->eventCallbacks.onHover)
+			this->eventCallbacks.onHover();
 
 		if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_PRESSED) {
 			this->buttonState = BTN_ACTIVE;
+			if (this->eventCallbacks.onPress)
+				this->eventCallbacks.onPress();
 		}
 	}
 
@@ -446,9 +457,12 @@ void gui::ImageButton::update(const sf::Vector2f& mousePos)
 	this->updateTween();
 }
 
-void gui::ImageButton::render(sf::RenderTarget& target)
+void gui::ImageButton::render(gui::GuiRenderer& target)
 {
-	target.draw(this->shape);
+	target.addToRender(this->z_index, &this->shape);
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }
 
 
@@ -467,6 +481,7 @@ gui::DropDownList::DropDownList(
 	this->position = { x, y };
 	this->size = { width, height };
 	this->z_index = z_index;
+	this->id = 0;
 
 	this->activeElement = new gui::TextButton(
 		"Button",
@@ -508,9 +523,9 @@ gui::DropDownList::DropDownList(
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::DropDownList::~DropDownList() {
@@ -530,7 +545,7 @@ const bool gui::DropDownList::getKeytime() {
 }
 
 const short unsigned& gui::DropDownList::getActiveElementID() const {
-	return this->activeElement->getLocalId();
+	return this->id;
 }
 
 void gui::DropDownList::updateKeytime(const float& dt) {
@@ -548,32 +563,40 @@ void gui::DropDownList::resize(float width, float height)
 
 }
 
+void gui::DropDownList::recolor(sf::Color color)
+{
+
+}
+
 void gui::DropDownList::update(const sf::Vector2f& mousePos) {
 	this->activeElement->update(mousePos);
 
-	if (this->activeElement->isPressed() && this->getKeytime())
+	/*if (this->activeElement->isPressed() && this->getKeytime())
 		if (this->showList)
 			this->showList = false;
 		else
 			this->showList = true;
 
 	if (this->showList) {
+		int val = 0;
 		for (auto& i : this->list) {
 			i->update(mousePos);
 
 			if (i->isPressed() && this->getKeytime()) {
 				this->showList = false;
 				this->activeElement->setText(i->getText());
-				this->activeElement->setId(i->getLocalId());
+				this->id = val;
 				break;
 			}
+
+			val++;
 		}
-	}
+	}*/
 
 	this->updateTween();
 }
 
-void gui::DropDownList::render(sf::RenderTarget& target) {
+void gui::DropDownList::render(gui::GuiRenderer& target) {
 	this->activeElement->render(target);
 
 	if (this->showList) {
@@ -581,6 +604,9 @@ void gui::DropDownList::render(sf::RenderTarget& target) {
 			i->render(target);
 		}
 	}
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -632,12 +658,21 @@ gui::TextureSelector::TextureSelector(
 		buttonText, buttonText, buttonText
 	);
 
+	auto fn = [&]() {
+		if (this->hidden)
+			this->hidden = false;
+		else
+			this->hidden = true;
+	};
+
+	this->hide_btn->subscribeToPressEvent(fn);
+
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::TextureSelector::~TextureSelector() {
@@ -665,15 +700,13 @@ void gui::TextureSelector::resize(float width, float height)
 
 }
 
+void gui::TextureSelector::recolor(sf::Color)
+{
+
+}
+
 void gui::TextureSelector::update(const sf::Vector2f& mousePosWindow) {
 	this->hide_btn->update(mousePosWindow);
-
-	if (this->hide_btn->isPressed()) {
-		if (this->hidden)
-			this->hidden = false;
-		else
-			this->hidden = true;
-	}
 
 	if (!this->hidden) {
 		if (this->shape.getGlobalBounds().contains(mousePosWindow))
@@ -703,18 +736,21 @@ void gui::TextureSelector::update(const sf::Vector2f& mousePosWindow) {
 	this->updateTween();
 }
 
-void gui::TextureSelector::render(sf::RenderTarget& target) {
+void gui::TextureSelector::render(gui::GuiRenderer& target) {
 	this->hide_btn->render(target);
 
 	if (!this->hidden) {
-		target.draw(this->shape);
-		target.draw(this->sheet);
+		target.addToRender(this->z_index, &this->shape);
+		target.addToRender(this->z_index, &this->sheet);
 
 		if (this->active)
-			target.draw(this->selector);
+			target.addToRender(this->z_index, &this->selector);
 	}
 
 	this->hide_btn->render(target);
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }
 
 
@@ -736,9 +772,9 @@ gui::TextLabel::TextLabel(
 	this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = std::shared_ptr<TweenComp>(new TweenComp());
+	this->tweenComp = std::shared_ptr<twn::TweenComp>(new twn::TweenComp());
 
-	this->name = name;
+	//this->name = name;
 }
 
 gui::TextLabel::~TextLabel()
@@ -756,9 +792,15 @@ void gui::TextLabel::resize(float newWidth, float newHeight)
 	this->size = { newWidth, newHeight };
 }
 
+void gui::TextLabel::recolor(sf::Color color)
+{
+	this->text.setFillColor(color);
+}
+
 void gui::TextLabel::setTextColor(std::string targetColor, sf::Color color)
 {
 	this->colors[targetColor] = color;
+	this->recolor(color);
 }
 
 void gui::TextLabel::update(const sf::Vector2f& mousePos)
@@ -766,7 +808,10 @@ void gui::TextLabel::update(const sf::Vector2f& mousePos)
 	this->updateTween();
 }
 
-void gui::TextLabel::render(sf::RenderTarget& target)
+void gui::TextLabel::render(gui::GuiRenderer& target)
 {
-	target.draw(this->text);
+	target.addToRender(this->z_index, &this->text);
+
+	if (this->eventCallbacks.onRender)
+		this->eventCallbacks.onRender();
 }

@@ -143,7 +143,7 @@ private:
 
 	std::shared_ptr<ActionQueue> action_queue;
 
-	std::shared_ptr<TweenComp> tweenComp;
+	//std::shared_ptr<TweenComp> tweenComp;
 
 	[[nodiscard]] const TurnType getTurnType() const
 	{
