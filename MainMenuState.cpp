@@ -27,7 +27,7 @@ void MainMenuState::initBackground()
 }
 
 void MainMenuState::initFonts() {
-	if (!this->font.openFromFile("Fonts/VERDANA.ttf")) {
+	if (!this->font.openFromFile("Fonts/clrsnsbld.ttf")) {
 		throw("ERROR : MAINMENUSTATE : COULD NOT LOAD FONT");
 	}
 }
@@ -46,6 +46,172 @@ void MainMenuState::initKeybinds() {
 }
 
 void MainMenuState::initButtons() {
+	this->guiLib = gui2::GuiLib();
+
+	guiLib.createFrame(
+		"TestFrame",
+		{ 100, 480 },
+		3,
+		{ 300.f, 100.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.createFrame(
+		"TestFrame2",
+		{ 150, 500 },
+		4,
+		{ 300.f, 100.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.createFrame(
+		"TestFrame3",
+		{ 100, 480 },
+		5,
+		{ 300.f, 100.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.createFrame(
+		"TestFrame4",
+		{ 100, 480 },
+		6,
+		{ 300.f, 100.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.createFrame(
+		"TestFrame5",
+		{ 100, 480 },
+		7,
+		{ 300.f, 100.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.createButton(
+		"TestButton1",
+		{ 100, 480 },
+		8,
+		{ 300.f, 100.f }
+	);
+
+	auto CLICK_FUNC = [&]() {
+		std::cout << "TESTBUTTON1 PRESSED!\n";
+	};
+
+	guiLib.wid_container.button_widgets["TestButton1"].second->subscribeToPressEvent(CLICK_FUNC);
+
+
+
+	std::string str = "Amon, The World Destroyer. |Stats : ATK 18 DEF 16 HP 10,000. Abilities : Limitless Magic Charge, Durability Sensing, Cosmic Orb. Amon is the most powerful being known in the Stickverse as of Season 3. He claimed the lives of Rolph Dundgren, Justice, and Ava. He was defeated by the combined effort of them, Lolph Dundgren and The One";
+	float charSize = 16.f;
+
+	guiLib.createTextLabel(
+		"TestLabel",
+		{ 120, 490 },
+		22,
+		{ 300.f, 300.f },
+		charSize,
+		this->font,
+		str
+	);
+
+	guiLib.wid_container.text_label_widgets["TestLabel"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
+
+	guiLib.createFrame(
+		"LabelFrame",
+		{ 120, 490 },
+		21,
+		{ 300.f, 300.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.frame_widgets["LabelFrame"].first,
+		guiLib.wid_container.text_label_widgets["TestLabel"].first
+	);
+
+	guiLib.createList(
+		"TestList",
+		{ 400.f, 300.f },
+		2,
+		{ 600.f, 300.f },
+		10.f, 10.f,
+		50.f, 50.f
+	);
+
+	guiLib.createFrame(
+		"TestListBase",
+		{ 400.f, 300.f },
+		2,
+		{ 600.f, 300.f },
+		8,
+		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.frame_widgets["TestListBase"].first,
+		guiLib.wid_container.list_widgets["TestList"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.frame_widgets["TestFrame"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.button_widgets["TestButton1"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.frame_widgets["TestFrame2"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.frame_widgets["TestFrame3"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.frame_widgets["TestFrame4"].first
+	);
+
+	guiLib.makeOwnership(
+		guiLib.wid_container.list_widgets["TestList"].first,
+		guiLib.wid_container.frame_widgets["TestFrame5"].first
+	);
+
+	int i = 0;
+
+	for (i; i <= 40; ++i)
+	{
+		std::string first_id = "TestFrame_";
+		std::string second_id = std::to_string(i);
+
+		guiLib.createFrame(
+			first_id + second_id,
+			{ 400.f, 300.f },
+			2,
+			{ 600.f, 300.f },
+			8,
+			*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
+		);
+
+		guiLib.makeOwnership(
+			guiLib.wid_container.list_widgets["TestList"].first,
+			guiLib.wid_container.frame_widgets[first_id + second_id].first
+		);
+	}
+
 	// initialize game state button
 	guiManager.addImageButton(
 		{ "GAME_STATE",
@@ -94,15 +260,17 @@ void MainMenuState::initButtons() {
 	std::cout << "PRE DONE" << "\n";
 
 	auto fn_game = [&]() {
+		InputManager::reset();
 		this->stateData->states->push(new GameState(this->stateData));
 	};
-	//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
 
 	auto fn_setting = [&]() {
+		InputManager::reset();
 		this->stateData->states->push(new SettingsState(this->stateData, this->font));
 	};
 
 	auto fn_editor = [&]() {
+		InputManager::reset();
 		this->stateData->states->push(new EditorState(this->stateData, this->font));
 	};
 
@@ -137,7 +305,7 @@ void MainMenuState::initButtons() {
 }
 
 MainMenuState::MainMenuState(StateData* state_data) :
-	State(state_data), guiManager(*state_data->renderTexture) {
+	State(state_data), guiManager() {
 	std::cout << "MAIN MENU STATE " <<this->stateData->states->size() << "\n";
 
 	this->initVariables();
@@ -160,22 +328,47 @@ void MainMenuState::updateInput(const float& dt) {
 
 void MainMenuState::updateButtons() {
 	guiManager.update(this->mousePosView, 0.f);
+	guiLib.update(this->mousePosView);
 }
 
 void MainMenuState::update(const float& dt) {
 	this->updateMousePositions();
 	this->updateInput(dt);
 
+	if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_HELD)
+	{
+		//guiLib.getWidget<gui2::FrameWidget>("LabelFrame").second->reposition(this->mousePosView.x, this->mousePosView.y);
+		guiLib.wid_container.frame_widgets["LabelFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+		guiLib.wid_container.frame_widgets["TestListBase"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key::C) == INPUT_PRESSED)
+	{
+		auto width = Randomizer::getRandomNumber() % 1000;
+		auto height = Randomizer::getRandomNumber() % 500;
+
+		guiLib.wid_container.frame_widgets["LabelFrame"].second->resize(width, height);
+		guiLib.wid_container.text_label_widgets["TestLabel"].second->resize(width, height);
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key::V) == INPUT_PRESSED)
+	{
+		guiLib.destroyWidget(guiLib.wid_container.list_widgets["TestList"].first);
+	}
+
 	this->updateButtons();
 }
 
 void MainMenuState::renderButtons(sf::RenderTarget& target) {
 	guiManager.render(target);
+	guiLib.render(target);
 }
 
 void MainMenuState::render(sf::RenderTarget* target) {
 	if (!target)
-		target = this->stateData->window;
+		target = this->stateData->renderTexture;
+
+	target->setView(*this->stateData->view);
 
 	target->draw(this->background);
 	this->renderButtons(*target);

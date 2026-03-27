@@ -35,6 +35,8 @@ namespace stats
 {
 	typedef double ATK;
 	typedef double DEF;
+	typedef double SPD;
+	typedef double HP;
 
 	class StatSystem {
 	public:

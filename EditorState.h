@@ -21,9 +21,17 @@ private:
 	gui::GuiManager gui_manager;
 
 	TileMap* tileMap;
+	TileChunk* tileChunk;
 
 	sf::IntRect textureRect;
 	sf::RectangleShape selectorRect;
+	sf::Vector2f selectorPos;
+	sf::Vector2i mouseGridPre;
+
+	sf::Vector3i mouseGrid3D;
+	sf::Vector3i mouseGrid3Pre;
+
+	bool ZLocked = true;
 
 	gui::TextureSelector* texSelector;
 

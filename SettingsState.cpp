@@ -89,7 +89,7 @@ void SettingsState::initGui() {
 		modes_str.push_back(std::to_string(i.size.x) + 'x' + std::to_string(i.size.y));
 	}
 	std::string list[] = {"Stickworld", "Miasm", "Worworwu"};
-	this->dropDownLists["RESOLUTION"] = new gui::DropDownList("RESOLUTION", 800, 100, 1, 200, 50, font, modes_str.data(), modes_str.size());
+	this->dropDownLists["RESOLUTION"] = new gui::DropDownList(800, 100, 1, 200, 50, font, modes_str.data(), modes_str.size());
 }
 
 void SettingsState::initText() {
@@ -103,7 +103,7 @@ void SettingsState::initText() {
 }
 
 SettingsState::SettingsState(StateData* stateData, sf::Font& font)
-	: State(stateData), optionsText(font), gui_manager(*stateData->renderTexture) {
+	: State(stateData), optionsText(font), gui_manager() {
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();

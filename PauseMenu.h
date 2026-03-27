@@ -10,8 +10,11 @@ private:
 	sf::RectangleShape background;
 
 	gui::GuiManager gui_manager;
+
+	bool buttonPressed = false;
+
 public:
-	PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture, sf::RenderTarget& target);
+	PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const std::string frameMapName);
 	virtual ~PauseMenu();
 
 	//std::map<std::string, gui::Button*>& getButtons();

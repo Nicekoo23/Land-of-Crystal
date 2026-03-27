@@ -45,6 +45,9 @@ public:
 		return InputManager::mouseButtons[static_cast<uint16_t>(button)];
 	}
 
+	// Resets the input manager to its initial state, resetting all key actions
+	static void reset();
+
 	static void update();
 	static void updateInputs();
 

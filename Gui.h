@@ -55,7 +55,7 @@ namespace gui {
 
 	public:
 
-		GuiRenderer(sf::RenderTarget& target) {};
+		GuiRenderer() {};
 
 		void addToRender(float zindex, sf::Drawable* toDraw)
 		{
@@ -124,6 +124,7 @@ namespace gui {
 		};
 
 	public:
+		bool disabled = false;
 		std::shared_ptr<twn::TweenComp> tweenComp;
 
 		[[nodiscard]] sf::Vector2f getPosition() const
@@ -192,20 +193,17 @@ namespace gui {
 
 		void updateFromTween(std::string prop, float a, float b, float c, float d)
 		{
-			if (this->tweenComp->isSameId(this->internal_id) == true)
+			if (prop == "Reposition")
 			{
-				if (prop == "Reposition")
-				{
-					this->function_map["Reposition"](*this, a, b);
-				}
-				else if (prop == "Resize")
-				{
-					this->function_map["Resize"](*this, a, b);
-				}
-				else if (prop == "Recolor")
-				{
-					this->recolor({ (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d });
-				}
+				this->function_map["Reposition"](*this, a, b);
+			}
+			else if (prop == "Resize")
+			{
+				this->function_map["Resize"](*this, a, b);
+			}
+			else if (prop == "Recolor")
+			{
+				this->recolor({ (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d });
 			}
 		};
 
@@ -238,13 +236,10 @@ namespace gui {
 
 	public:
 		Frame(
-			std::string,
 			float x, float y, uint64_t z_index, 
 			float width, float height, 
 			const float tileWidth, 
-			sf::Texture& topLeft, sf::Texture& top, sf::Texture& topRight,
-			sf::Texture& centerLeft, sf::Texture& center, sf::Texture& centerRight,
-			sf::Texture& bottomLeft, sf::Texture& bottom, sf::Texture& bottomRight,
+			tex::TextureAtlas& atlas,
 			short unsigned id = 0
 		);
 
@@ -276,7 +271,6 @@ namespace gui {
 
 	public:
 		TextLabel(
-			std::string,
 			float x, float y, uint64_t z_index,
 			float width, float height, 
 			unsigned charSize, sf::Font& font,
@@ -287,7 +281,6 @@ namespace gui {
 		{
 			this->text.setString(text);
 		}
-
 		void reposition(float newX, float newY);
 		void resize(float newWidth, float newHeight);
 		void recolor(sf::Color color);
@@ -296,6 +289,40 @@ namespace gui {
 		void update(const sf::Vector2f& mousePos);
 		void render(gui::GuiRenderer& target);
 	};
+
+
+
+	class TextFrame : public UIObject
+	{
+	protected:
+		gui::Frame frame;
+		gui::TextLabel label;
+
+		const float tileWidth;
+
+		virtual void setupDefaultColors()
+		{
+			colors["FRAME_COLOR"] = sf::Color::White;
+			colors["TEXT_COLOR"] = sf::Color::Black;
+		}
+	public:
+		TextFrame(
+			float x, float y, uint64_t z_index,
+			float width, float height,
+			unsigned charSize, sf::Font& font, std::string text,
+			const float tileWidth,
+			tex::TextureAtlas& atlas);
+		~TextFrame();
+
+		void setString(const std::string& text) { this->label.setString(text); };
+		void reposition(float newX, float newY);
+		void resize(float newWidth, float newHeight);
+		void recolor(sf::Color color);
+
+		void update(const sf::Vector2f& mousePos);
+		void render(gui::GuiRenderer& target);
+	};
+
 
 
 
@@ -321,6 +348,8 @@ namespace gui {
 
 		ButtonDelegate eventCallbacks;
 	public:
+		virtual ~Button() {};
+
 		//Modifiers
 		// targetName - the target on which color will be applied
 		virtual void setColor(std::string targetName, sf::Color color)
@@ -353,7 +382,6 @@ namespace gui {
 		//button_info btnInfo;
 	public:
 		TextButton(
-			std::string, 
 			float x, float y, uint64_t z_index,
 			float width, float height,
 			sf::Font& font, std::string text, unsigned charSize,
@@ -391,7 +419,6 @@ namespace gui {
 
 	public:
 		ImageButton(
-			std::string, 
 			float x, float y, uint64_t z_index,
 			float width, float height,
 			sf::Color idleColor, sf::Color hoverColor, sf::Color activeColor,
@@ -434,7 +461,6 @@ namespace gui {
 		}
 	public:
 		DropDownList(
-			std::string, 
 			float x, float y, uint64_t z_index,
 			float width, float height, 
 			sf::Font& font, std::string list[], unsigned nrOfElements,
@@ -461,6 +487,8 @@ namespace gui {
 
 	class TextureSelector : public UIObject {
 	private:
+		//gui::Frame frame;
+
 		sf::Sprite sheet;
 		sf::RectangleShape selector;
 		sf::Vector2u mousePosGrid;
@@ -478,7 +506,6 @@ namespace gui {
 		}
 	public:
 		TextureSelector(
-			std::string, 
 			float x, float y, uint64_t z_index,
 			float width, float height, float gridSize, 
 			sf::Texture& buttonText, const sf::Texture& textureSheet);
@@ -495,5 +522,137 @@ namespace gui {
 		void update(const sf::Vector2f& mousePosWindow);
 		void render(gui::GuiRenderer& target);
 	};
+
+
+
+	class UIBar : public UIObject
+	{
+
+	};
+
+
+
+	class ImageBar : public UIBar
+	{
+
+	};
+
+
+
+	class UISwitch : public ImageButton
+	{
+
+	};
+
+
+
+	class UISlider : public UIObject
+	{
+
+	};
+
+	
+
+	class GenericUIList : public UIObject
+	{
+	protected:
+		sf::Vector2f padding, objSize;
+		unsigned rows, columns;
+
+		std::vector<std::unique_ptr<gui::UIObject>> objects;
+
+		virtual void setupDefaultColors()
+		{
+			this->colors["TEXT_COLOR"] = sf::Color::White;
+		}
+	public:
+		GenericUIList(
+			float x, float y, uint64_t z_index,
+			float width, float height,
+			float padding_x, float padding_y,
+			float objWidth, float objHeight
+		);
+		~GenericUIList();
+
+		/*GenericUIList(
+			float x, float y, uint64_t z_index,
+			float width, float height,
+			float objWidth, float objHeight
+		);*/
+
+		void reposition(float newX, float newY);
+		void resize(float width, float height);
+		void recolor(sf::Color color);
+
+		void update(const sf::Vector2f& mousePosWindow);
+		void render(gui::GuiRenderer& target);
+	};
+
+
+
+	class TextList : public UIObject
+	{
+	protected:
+		sf::Vector2f padding, objSize;
+		unsigned rows, columns;
+
+		std::vector<std::shared_ptr<gui::TextFrame>> texts;
+
+		virtual void setupDefaultColors()
+		{
+			this->colors["TEXT_COLOR"] = sf::Color::White;
+		}
+	public:
+		TextList(
+			float x, float y, uint64_t z_index,
+			float width, float height,
+			float padding_x, float padding_y,
+			float objWidth, float objHeight
+		);
+		~TextList();
+
+		void addTextFrame(unsigned charSize, sf::Font& font, std::string text, const float tileWidth,
+			tex::TextureAtlas& atlas);
+
+		void reposition(float newX, float newY);
+		void resize(float width, float height);
+		void recolor(sf::Color color);
+
+		void update(const sf::Vector2f& mousePosWindow);
+		void render(gui::GuiRenderer& target);
+	};
+
+
+
+	class ButtonList : public UIObject
+	{
+	protected:
+		sf::Vector2f padding;
+		std::vector<std::shared_ptr<gui::Button>> buttons;
+
+		virtual void setupDefaultColors()
+		{
+			this->colors["TEXT_COLOR"] = sf::Color::White;
+		}
+	public:
+		ButtonList(
+			float x, float y, uint64_t z_index,
+			float width, float height,
+			float padding_x, float padding_y
+		) {};
+		~ButtonList() {}
+
+		//void addButton()
+
+		std::shared_ptr<gui::Button> returnButton();
+
+		void reposition(float newX, float newY) {}
+		void resize(float width, float height) {}
+		void recolor(sf::Color color) {}
+
+		void update(const sf::Vector2f& mousePosWindow) {}
+		void render(gui::GuiRenderer& target) {}
+	};
 };
+
 

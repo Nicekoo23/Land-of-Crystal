@@ -8,6 +8,8 @@ private:
 	StateData stateData;
 	sf::RenderWindow* window;
 	sf::RenderTexture* renderTexture;
+	sf::RenderTexture* rendTexGUI;
+	sf::View* view;
 
 	std::optional<sf::Event> sfEvent;
 

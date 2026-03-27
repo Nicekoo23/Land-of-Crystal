@@ -183,17 +183,10 @@ void Chunker::update(std::vector<std::shared_ptr<Stickfigure>>& gameEntities) {
     for (int i = 0; i < gameEntities.size(); i++) {
         auto& entity = gameEntities[i];
 
-        if (entity->getPosition().x <= 2000.f && entity->getPosition().x >= -100.f &&
-            entity->getPosition().y <= 1200.f && entity->getPosition().y >= -100.f) {
-            auto chunkPos = Chunker::PositionToChunkCoord(entity->getPosition(), GRID_SIZE);
-            uint32_t chunkKey = Chunker::GetKeyFromHash(Chunker::HashChunk(chunkPos.x, chunkPos.y));
+        auto chunkPos = Chunker::PositionToChunkCoord(entity->getPosition(), GRID_SIZE);
+        uint32_t chunkKey = Chunker::GetKeyFromHash(Chunker::HashChunk(chunkPos.x, chunkPos.y));
 
-            spatialLookup[i] = { chunkKey, i, entity };
-        }
-        else {
-            spatialLookup[i] = { INT_MAX, i, NULL };
-        }
-
+        spatialLookup[i] = { chunkKey, i, entity };
         startIndices[i] = INT_MAX;
     }
 

@@ -151,12 +151,16 @@
   <ItemGroup>
     <ClCompile Include="AnimComp.cpp" />
     <ClCompile Include="BattleState.cpp" />
+    <ClCompile Include="BattleUI.cpp" />
+    <ClCompile Include="CameraComp.cpp" />
     <ClCompile Include="Chunk.cpp" />
     <ClCompile Include="Chunker.cpp" />
     <ClCompile Include="Clock.cpp" />
     <ClCompile Include="BattleEntity.cpp" />
+    <ClCompile Include="EffectManager.cpp" />
     <ClCompile Include="EntityManager.cpp" />
     <ClCompile Include="Events.cpp" />
+    <ClCompile Include="GlobalPlayer.cpp" />
     <ClCompile Include="GraphicsSettings.cpp" />
     <ClCompile Include="Gui.cpp" />
     <ClCompile Include="Core.cpp" />
@@ -165,6 +169,7 @@
     <ClCompile Include="GameCore.cpp" />
     <ClCompile Include="GameState.cpp" />
     <ClCompile Include="GUIAnimComp.cpp" />
+    <ClCompile Include="GuiLib.cpp" />
     <ClCompile Include="GUIManager.cpp" />
     <ClCompile Include="HitboxComp.cpp" />
     <ClCompile Include="InputManager.cpp" />
@@ -174,6 +179,8 @@
     <ClCompile Include="PauseMenu.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerComp.cpp" />
+    <ClCompile Include="Queue.cpp" />
+    <ClCompile Include="ResourceRegistry.cpp" />
     <ClCompile Include="RNGComp.cpp" />
     <ClCompile Include="SettingsState.cpp" />
     <ClCompile Include="State.cpp" />
@@ -191,19 +198,25 @@
   <ItemGroup>
     <ClInclude Include="AnimComp.h" />
     <ClInclude Include="BattleState.h" />
+    <ClInclude Include="BattleUI.h" />
+    <ClInclude Include="CameraComp.h" />
     <ClInclude Include="Chunk.h" />
     <ClInclude Include="Chunker.h" />
     <ClInclude Include="Clock.h" />
     <ClInclude Include="BattleEntity.h" />
+    <ClInclude Include="CoreRegistry.h" />
+    <ClInclude Include="EffectManager.h" />
     <ClInclude Include="EntityManager.h" />
     <ClInclude Include="Events.h" />
     <ClInclude Include="GameCore.h" />
+    <ClInclude Include="GlobalPlayer.h" />
     <ClInclude Include="GraphicsSettings.h" />
     <ClInclude Include="Gui.h" />
     <ClInclude Include="EditorState.h" />
     <ClInclude Include="Entity.h" />
     <ClInclude Include="GameState.h" />
     <ClInclude Include="GUIAnimComp.h" />
+    <ClInclude Include="GuiLib.h" />
     <ClInclude Include="GUIManager.h" />
     <ClInclude Include="HitboxComp.h" />
     <ClInclude Include="InputManager.h" />
@@ -213,6 +226,8 @@
     <ClInclude Include="PauseMenu.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerComp.h" />
+    <ClInclude Include="Queue.h" />
+    <ClInclude Include="ResourceRegistry.h" />
     <ClInclude Include="RNGComp.h" />
     <ClInclude Include="SettingsState.h" />
     <ClInclude Include="State.h" />

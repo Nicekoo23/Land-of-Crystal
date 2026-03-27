@@ -14,6 +14,8 @@ public:
 	float gridSize;
 	sf::RenderWindow* window;
 	sf::RenderTexture* renderTexture;
+	sf::RenderTexture* rendTexGUI;
+	sf::View* view;
 
 	GraphicsSettings* gfxSettings;
 	std::map<std::string, int>* supportedKeys;
@@ -39,7 +41,7 @@ protected:
 	sf::Vector2i mousePosScreen;
 	sf::Vector2i mousePosWindow;
 	sf::Vector2f mousePosView;
-	sf::Vector2u mousePosGrid;
+	sf::Vector2i mousePosGrid;
 
 	std::map<std::string, sf::Texture> textures;
 
@@ -55,7 +57,7 @@ public:
 	void pauseState();
 	void unpauseState();
 
-	virtual void updateMousePositions();
+	virtual void updateMousePositions(sf::View* view = NULL);
 	//virtual void updateKeytime(const float& dt);
 	virtual void updateInput(const float& dt) = 0;
 	virtual void update(const float& dt) = 0;

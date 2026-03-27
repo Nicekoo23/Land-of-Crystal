@@ -21,7 +21,7 @@ void GameState::initKeybinds() {
 }
 
 void GameState::initPauseMenu() {
-	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"], *this->stateData->renderTexture);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, "MENU_TILE_MAP");
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
@@ -37,6 +37,7 @@ void GameState::initButtons()
 	auto fn = [&]() {
 		std::cout << "Entering" << "\n";
 		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
+		InputManager::reset();
 		this->stateData->states->push(new BattleState(this->stateData, this->font));
 		//std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
 	};
@@ -66,12 +67,12 @@ void GameState::initTextures() {
 	if (!this->textures["STICKFIGURE_PLACEHOLDER"].loadFromFile("Resources/Images/Sprites/stickfigure_placeholder.png"))
 		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD STICKFIGURE_PLACEHOLDER TEXTURE";
 
-	if (!this->textures["MENU_TILE_MAP"].loadFromFile("Resources/Images/Icons/menu_tilemap_small.png"))
-		throw "ERROR::GAME_STATE::FAILED TO LOAD MENU_TILE_MAP TEXTURE";
+	//if (!this->textures["MENU_TILE_MAP"].loadFromFile("Resources/Images/Icons/menu_tilemap_small.png"))
+		//throw "ERROR::GAME_STATE::FAILED TO LOAD MENU_TILE_MAP TEXTURE";
 }
 
 void GameState::initTileMap() {
-	this->map = new TileMap(this->stateData->gridSize, 30, 30);
+	//this->map = new TileMap(this->stateData->gridSize, 30, 30);
 }
 
 void GameState::initPlayers() {
@@ -87,7 +88,7 @@ void GameState::initPlayers() {
 }
 
 GameState::GameState(StateData* stateData) :
-	State(stateData), gui_manager(*stateData->renderTexture) {
+	State(stateData), gui_manager() {
 	std::cout << "GAMESTATE" << this->stateData->states->size() << std::endl;
 
 	this->initFonts();
@@ -117,6 +118,22 @@ void GameState::updateInput(const float& dt) {
 			this->pauseState();
 		else
 			this->unpauseState();
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key(this->keybinds.at("MOVE_UP"))) == INPUT_HELD) {
+		this->stateData->view->move(sf::Vector2f(0.f, -10.f));
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key(this->keybinds.at("MOVE_DOWN"))) == INPUT_HELD) {
+		this->stateData->view->move(sf::Vector2f(0.f, 10.f));
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key(this->keybinds.at("MOVE_LEFT"))) == INPUT_HELD) {
+		this->stateData->view->move(sf::Vector2f(-10.f, 0.f));
+	}
+
+	if (InputManager::returnKeyAction(sf::Keyboard::Key(this->keybinds.at("MOVE_RIGHT"))) == INPUT_HELD) {
+		this->stateData->view->move(sf::Vector2f(10.f, 0.f));
 	}
 }
 
@@ -201,11 +218,12 @@ void GameState::renderButtons(sf::RenderTarget& target)
 }
 
 void GameState::render(sf::RenderTarget* target) {
-	if (!target) {
-		target = this->stateData->window;
-	}
+	if (!target)
+		target = this->stateData->renderTexture;
 
-	this->map->render(*target);
+	target->setView(*this->stateData->view);
+
+	//this->map->render(*target);
 
 #ifdef CHUNK_VISIBLE
 	Chunker::render(target);
@@ -213,9 +231,9 @@ void GameState::render(sf::RenderTarget* target) {
 
 	EntityManager::render(target);
 
-	this->renderButtons(*target);
+	this->renderButtons(*this->stateData->rendTexGUI);
 
 	if (this->paused) {
-		this->pmenu->render(*target);
+		this->pmenu->render(*this->stateData->rendTexGUI);
 	}
 }

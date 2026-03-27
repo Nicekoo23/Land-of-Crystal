@@ -5,8 +5,10 @@
 void GameCore::initVariables() {
     this->window = NULL;
     this->dt = 0.f;
-    this->gridSize = 64.f;
+    this->gridSize = 32.f;
     this->paused = false;
+
+    ResourceRegistry::loadTextureAtlas("Resources/Images/Icons/menu_tilemap_small.atl", "MENU_TILE_MAP", { 8,8 });
 }
 
 void GameCore::initGraphicsSettings() {
@@ -40,6 +42,13 @@ void GameCore::initWindow() {
     this->window->setVerticalSyncEnabled(this->gfxSettings.verticalSync);
 
     this->renderTexture = new sf::RenderTexture({1920, 1080});
+    this->view = new sf::View(sf::FloatRect({ 0.f, 0.f }, { 1920.f, 1080.f }));
+    this->rendTexGUI = new sf::RenderTexture({ 1920, 1080 });
+
+    //this->view->setSize({ 1920.f, -1080.f });
+
+    this->renderTexture->setView(*view);
+    //this->rendTexGUI->setView(*view);
 }
 
 void GameCore::initKeys() {
@@ -60,6 +69,8 @@ void GameCore::initKeys() {
 void GameCore::initStateData() {
     this->stateData.window = this->window;
     this->stateData.renderTexture = this->renderTexture;
+    this->stateData.rendTexGUI = this->rendTexGUI;
+    this->stateData.view = this->view;
 
     this->stateData.gfxSettings = &this->gfxSettings;
     this->stateData.supportedKeys = &this->supportedKeys;
@@ -139,26 +150,33 @@ void GameCore::update() {
 }
 
 void GameCore::render() {
-    this->stateData.renderTexture->clear();
+    this->stateData.renderTexture->clear(sf::Color(0, 0, 0, 0));
+    this->stateData.rendTexGUI->clear(sf::Color(0, 0, 0, 0));
     this->window->clear();
+
+    //this->renderTexture->setView(*view);
 
     // render stuff
     if (!this->states.empty())
         this->states.top()->render(this->renderTexture);
-    //map.render(window);
-    //this->window->draw(sprite);
 
     this->stateData.renderTexture->display();
+    this->stateData.rendTexGUI->display();
 
-    sf::Sprite sprite(this->stateData.renderTexture->getTexture());
+    sf::Sprite s1(this->stateData.renderTexture->getTexture());
     //sprite.setOrigin({ 0.f, (float) this->gfxSettings.resolution.size.y });
-    sprite.setScale({(float)this->gfxSettings.resolution.size.x / (float)gfxSettings.baseResolution.size.x, 
+    s1.setScale({(float)this->gfxSettings.resolution.size.x / (float)gfxSettings.baseResolution.size.x,
         (float)this->gfxSettings.resolution.size.y / (float)gfxSettings.baseResolution.size.y}
     );
-    //sprite.setScale({ 1, -1 });
 
-    this->window->draw(sprite);
+    sf::Sprite s2(this->stateData.rendTexGUI->getTexture());
+    s2.setScale({ (float)this->gfxSettings.resolution.size.x / (float)gfxSettings.baseResolution.size.x,
+        (float)this->gfxSettings.resolution.size.y / (float)gfxSettings.baseResolution.size.y }
+    );
 
+    this->window->draw(s1);
+    this->window->draw(s2);
+    
     this->window->display();
 }
 

@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "GUIManager.h"
 
-gui::GuiManager::GuiManager(sf::RenderTarget& target) : renderer(target)
+gui::GuiManager::GuiManager() : renderer()
 {
 	//buttons.reserve(MAX_GUI_OBJECTS_EACH);
 	
@@ -12,56 +12,23 @@ gui::GuiManager::~GuiManager()
 
 }
 
-void gui::GuiManager::addFrame(UI_Info info, const float tileWidth, const sf::Texture& frameTileMap, short unsigned id)
+void gui::GuiManager::addFrame(UI_Info info, const float tileWidth, std::string frameMapName, short unsigned id)
 {
-	sf::Image tempImage = frameTileMap.copyToImage();
-	int intTileWidth = static_cast<int>(tileWidth);
-
-#pragma warning( push )
-#pragma warning( disable : 4101 )
-
-	this->textures[info.name + "_TOP_LEFT"].loadFromImage(tempImage, false, sf::IntRect({ 0, 0 }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_TOP"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth, 0 }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_TOP_RIGHT"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth * 2, 0 }, { intTileWidth, intTileWidth }));
-
-	this->textures[info.name + "_CENTER_LEFT"].loadFromImage(tempImage, false, sf::IntRect({ 0, intTileWidth }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_CENTER"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth, intTileWidth }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_CENTER_RIGHT"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth * 2, intTileWidth }, { intTileWidth, intTileWidth }));
-
-	this->textures[info.name + "_BOTTOM_LEFT"].loadFromImage(tempImage, false, sf::IntRect({ 0, intTileWidth * 2 }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_BOTTOM"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth, intTileWidth * 2 }, { intTileWidth, intTileWidth }));
-	this->textures[info.name + "_BOTTOM_RIGHT"].loadFromImage(tempImage, false, sf::IntRect({ intTileWidth * 2, intTileWidth * 2 }, { intTileWidth, intTileWidth }));
-
-#pragma warning( pop )
-
-	this->textures[info.name + "_TOP_LEFT"].setRepeated(true);
-	this->textures[info.name + "_TOP"].setRepeated(true);
-	this->textures[info.name + "_TOP_RIGHT"].setRepeated(true);
-
-	this->textures[info.name + "_CENTER_LEFT"].setRepeated(true);
-	this->textures[info.name + "_CENTER"].setRepeated(true);
-	this->textures[info.name + "_CENTER_RIGHT"].setRepeated(true);
-
-	this->textures[info.name + "_BOTTOM_LEFT"].setRepeated(true);
-	this->textures[info.name + "_BOTTOM"].setRepeated(true);
-	this->textures[info.name + "_BOTTOM_RIGHT"].setRepeated(true);
-
-
-	frames[info.name] = std::make_unique<gui::Frame>(
+	//std::cout << info.name << "\n";
+	frames.insert({info.name,
+		std::make_unique<gui::Frame>(
 		gui::Frame(
-			info.name,
 			info.pos.x,
 			info.pos.y,
 			info.zindex,
 			info.size.x,
 			info.size.y,
 			tileWidth,
-			this->textures[info.name + "_TOP_LEFT"], this->textures[info.name + "_TOP"], this->textures[info.name + "_TOP_RIGHT"],
-			this->textures[info.name + "_CENTER_LEFT"], this->textures[info.name + "_CENTER"], this->textures[info.name + "_CENTER_RIGHT"],
-			this->textures[info.name + "_BOTTOM_LEFT"], this->textures[info.name + "_BOTTOM"], this->textures[info.name + "_BOTTOM_RIGHT"],
+			*ResourceRegistry::getTextureAtlas(frameMapName),
 			id
 		)
-		);
+		)
+	});
 
 	//sortedElements.insert({ zindex, std::move(frames[name]) });
 	//this->ui_modifiers[info.name] = std::bind(&gui::Frame::modifier, uiObjects[info.name], std::placeholders::_1, std::placeholders::_2);
@@ -72,9 +39,9 @@ void gui::GuiManager::addTextLabel(UI_Info info,
 	std::string text)
 {
 
-	textLabels[info.name] = std::make_unique<gui::TextLabel>(
+	textLabels.insert({ info.name,
+		std::make_unique<gui::TextLabel>(
 		gui::TextLabel(
-			info.name,
 			info.pos.x,
 			info.pos.y,
 			info.zindex,
@@ -83,19 +50,40 @@ void gui::GuiManager::addTextLabel(UI_Info info,
 			charSize, font,
 			text
 		)
-	);
+		)
+	});
 
 	//sortedElements.insert({ z_index, textLabels[name] });
 	//this->ui_modifiers[info.name] = std::bind(&gui::TextLabel::modifier, uiObjects[info.name], std::placeholders::_1, std::placeholders::_2);
+}
+
+void gui::GuiManager::addTextFrame(UI_Info info, unsigned charSize, sf::Font& font, std::string text, const float tileWidth, const std::string frameMapName)
+{
+	textFrames.insert({ info.name,
+		std::make_unique<gui::TextFrame>(
+		gui::TextFrame(
+			info.pos.x,
+			info.pos.y,
+			info.zindex,
+			info.size.x,
+			info.size.y,
+			charSize,
+			font,
+			text,
+			tileWidth,
+			*ResourceRegistry::getTextureAtlas(frameMapName)
+		)
+		)
+		});
 }
 
 void gui::GuiManager::addTextButton(UI_Info info,
 	sf::Font& font, std::string text, unsigned charSize,
 	short unsigned id)
 {
-	textButtons[info.name] = std::make_unique<gui::TextButton>(
+	textButtons.insert({ info.name, 
+		std::make_unique<gui::TextButton>(
 		gui::TextButton(
-			info.name,
 			info.pos.x,
 			info.pos.y,
 			info.zindex,
@@ -104,7 +92,8 @@ void gui::GuiManager::addTextButton(UI_Info info,
 			font, text, charSize,
 			id
 		)
-	);
+		)
+	});
 
 	//sortedElements.insert({ z_index, textButtons[name] });
 	//this->ui_modifiers[info.name] = std::bind(&gui::TextButton::modifier, uiObjects[info.name], std::placeholders::_1, std::placeholders::_2);
@@ -121,9 +110,8 @@ void gui::GuiManager::addImageButton(UI_Info info,
 	this->textures[info.name + "_HOVER"].loadFromImage(tempImage, false, sf::IntRect({ textureExtent.x, 0 }, textureExtent));
 	this->textures[info.name + "_ACTIVE"].loadFromImage(tempImage, false, sf::IntRect({ textureExtent.x * 2, 0 }, textureExtent));
 
-	imageButtons[info.name] = std::make_unique<gui::ImageButton>(
+	auto ptr = std::make_shared<gui::ImageButton>(
 		gui::ImageButton(
-			info.name,
 			info.pos.x,
 			info.pos.y,
 			info.zindex,
@@ -132,24 +120,52 @@ void gui::GuiManager::addImageButton(UI_Info info,
 			idleColor, hoverColor, activeColor,
 			this->textures[info.name + "_IDLE"], this->textures[info.name + "_HOVER"], this->textures[info.name + "_ACTIVE"]
 		)
-	);
+		);
+
+	imageButtons.insert({ info.name, ptr });
 
 	//sortedElements.insert({ zindex, std::make_shared<gui::ImageButton>(imageButtons[name]) });
 	//this->ui_modifiers[info.name] = std::bind(&gui::ImageButton::modifier, uiObjects[info.name], std::placeholders::_1, std::placeholders::_2);
 }
 
+void gui::GuiManager::addTextList(UI_Info info, 
+	float padding_x, float padding_y,
+	float objWidth, float objHeight)
+{
+	textLists.insert({ info.name,
+		std::make_unique<gui::TextList>(
+		gui::TextList(
+			info.pos.x,
+			info.pos.y,
+			info.zindex,
+			info.size.x,
+			info.size.y,
+			padding_x, padding_y,
+			objWidth, objHeight
+		)
+		)
+		});
+}
+
+void gui::GuiManager::addTextFrameToList(std::string name,
+	std::string listName, 
+	unsigned charSize, sf::Font& font, std::string text, 
+	const float tileWidth, const std::string frameMapName)
+{
+	textLists[listName]->addTextFrame(
+		charSize,
+		font,
+		text,
+		tileWidth,
+		*ResourceRegistry::getTextureAtlas(frameMapName)
+	);
+
+	//std::cout << "Adding" << "\n";
+}
+
 void gui::GuiManager::removeFrame(std::string name)
 {
 	frames.erase(name);
-	//uiObjects.erase(name);
-
-	/*auto val = findInSorted(name);
-	
-	if (val != nullptr)
-	{
-		std::cout << val.use_count();
-		val.reset();
-	}*/
 }
 
 void gui::GuiManager::update(const sf::Vector2f& mousePos, const float& dt)
@@ -159,9 +175,26 @@ void gui::GuiManager::update(const sf::Vector2f& mousePos, const float& dt)
 		itr->second->update(mousePos);
 	}*/
 
+	for (auto itr = frames.begin(); itr != frames.end(); ++itr)
+	{
+		//nothing to update
+		itr->second->update(mousePos);
+	}
+
+	for (auto itr = textFrames.begin(); itr != textFrames.end(); ++itr)
+	{
+		//nothing to update
+		itr->second->update(mousePos);
+	}
+
 	for (auto itr = textLabels.begin(); itr != textLabels.end(); ++itr)
 	{
 		//nothing to update
+		itr->second->update(mousePos);
+	}
+
+	for (auto itr = textLists.begin(); itr != textLists.end(); ++itr)
+	{
 		itr->second->update(mousePos);
 	}
 
@@ -190,9 +223,20 @@ void gui::GuiManager::render(sf::RenderTarget& target)
 		itr->second->render(this->renderer);
 	}
 
+	for (auto itr = textFrames.begin(); itr != textFrames.end(); ++itr)
+	{
+		//nothing to update
+		itr->second->render(this->renderer);
+	}
+
 	for (auto itr = textLabels.begin(); itr != textLabels.end(); ++itr)
 	{
 		//nothing to update
+		itr->second->render(this->renderer);
+	}
+
+	for (auto itr = textLists.begin(); itr != textLists.end(); ++itr)
+	{
 		itr->second->render(this->renderer);
 	}
 

@@ -75,3 +75,8 @@ void InputManager::updateInputs() {
 		}
 	}
 }
+
+void InputManager::reset()
+{
+	InputManager::init();
+}

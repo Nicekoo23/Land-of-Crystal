@@ -71,12 +71,5 @@ void Stickfigure::update(const float& dt) {
 }
 
 void Stickfigure::render(sf::RenderTarget& target) {
-	if (this->sprite.getPosition().x <= 2000.f && this->sprite.getPosition().x >= -100.f &&
-		this->sprite.getPosition().y <= 1200.f && this->sprite.getPosition().y >= -100.f) {
-
-		target.draw(this->sprite);
-
-		//if (this->hitboxComp)
-			//this->hitboxComp->render(target);
-	}
+	target.draw(this->sprite);
 }

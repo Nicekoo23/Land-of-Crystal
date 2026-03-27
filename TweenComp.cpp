@@ -214,6 +214,7 @@ void twn::TweenComp::clearQueue()
 {
 	while (!this->tweenQueue.empty())
 	{
+		this->tweenQueue.top()->reset();
 		this->tweenQueue.pop();
 	}
 }

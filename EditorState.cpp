@@ -25,9 +25,6 @@ void EditorState::initBackground()
 
 	if (!this->textures["TEST"].loadFromFile("Resources/Images/Tiles/test_sprite.png"))
 		std::cout << "ERROR::MAIN_MENU_STATE::FAILED TO LOAD TILE_EDIT_ICON TEXTURE";
-
-	if (!this->textures["MENU_TILE_MAP"].loadFromFile("Resources/Images/Icons/menu_tilemap_small.png"))
-		throw "ERROR::GAME_STATE::FAILED TO LOAD MENU_TILE_MAP TEXTURE";
 }
 
 void EditorState::initFonts() {
@@ -84,25 +81,29 @@ void EditorState::initGui() {
 
 	this->selectorRect.setSize(sf::Vector2f(this->stateData->gridSize, this->stateData->gridSize));
 	this->selectorRect.setFillColor(sf::Color::Transparent);
-	this->selectorRect.setOutlineThickness(1.f);
+	this->selectorRect.setOutlineThickness(3.f);
 	this->selectorRect.setOutlineColor(sf::Color::Cyan);
 
 	//std::cout << this->tileMap->getTileSheet()->isRepeated() << "\n";
-	this->texSelector = new gui::TextureSelector("SELECTOR", 100.f, 50.f, 1, 384.f, 384.f, this->stateData->gridSize, this->textures["TILE_EDIT_ICON"], *this->tileMap->getTileSheet());
+	this->texSelector = new gui::TextureSelector(100.f, 50.f, 1, 384.f, 384.f, this->stateData->gridSize, this->textures["TILE_EDIT_ICON"], *this->tileMap->getTileSheet());
 }
 
 void EditorState::initPauseMenu() {
-	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, this->textures["MENU_TILE_MAP"], *this->stateData->renderTexture);
+	this->pmenu = new PauseMenu(this->stateData->gfxSettings->baseResolution, this->font, 8, "MENU_TILE_MAP");
 	this->pmenu->addButton("QUIT", 900.f, "Quit");
 }
 
 void EditorState::initTileMap() {
-	this->tileMap = new TileMap(this->stateData->gridSize, 32, 32);
-	this->tileMap->addTile(10, 10, 1, 64.f, 128.f, this->textures["TEST"], sf::IntRect({ 0, 0 }, { 64, 128 }));
+	this->tileMap = new TileMap({17, 15, 0}, this->stateData->gridSize, 10, 10);
+	this->tileChunk = new TileChunk({ 4, 8, 0 }, this->stateData->gridSize, 10);
+	this->tileMap->addTile(10, 10, 0, 64.f, 128.f, this->textures["TEST"], sf::IntRect({ 0, 0 }, { 64, 128 }), FLOOR);
+
+	this->mouseGrid3D = { 0,0,0 };
+	this->mouseGrid3Pre = { 0,0,0 };
 }
 
 EditorState::EditorState(StateData* stateData, sf::Font& font) :
-	State(stateData), gui_manager(*stateData->renderTexture) {
+	State(stateData), gui_manager() {
 	this->initVariables();
 	this->initBackground();
 	this->initFonts();
@@ -134,7 +135,7 @@ void EditorState::updateInput(const float& dt) {
 void EditorState::updateEditorInput(const float& dt) {
 	if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_PRESSED) {
 		if (!this->texSelector->getActive()) {
-			this->tileMap->addTile(this->mousePosGrid.x, this->mousePosGrid.y, 0, this->textureRect);
+			this->tileMap->addTile(this->mouseGrid3D.x, this->mouseGrid3D.y, this->mouseGrid3D.z, this->textureRect, FLOOR);
 		}
 		else {
 			this->textureRect = this->texSelector->getTextureRect();
@@ -142,11 +143,22 @@ void EditorState::updateEditorInput(const float& dt) {
 	}
 	else if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_PRESSED) {
 		if (!this->texSelector->getActive()) {
-			this->tileMap->removeTile(this->mousePosGrid.x, this->mousePosGrid.y, 0);
+			this->tileMap->removeTile(this->mouseGrid3D.x, this->mouseGrid3D.y, this->mouseGrid3D.z);
 		}
-		else {
+	}
 
-		}
+	if (InputManager::returnKeyAction(sf::Keyboard::Key::Z) == INPUT_PRESSED)
+	{
+		this->ZLocked = !this->ZLocked;
+	}
+
+	if (this->ZLocked == true)
+	{
+		this->mouseGrid3D = { this->mousePosGrid.x, this->mousePosGrid.y, this->mouseGrid3D.z };
+	}
+	else
+	{
+		this->mouseGrid3D = { this->mousePosGrid.x, this->mouseGrid3D.y, this->mouseGrid3D.y - this->mousePosGrid.y };
 	}
 
 	/*if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && this->getKeyTime()) {
@@ -173,17 +185,104 @@ void EditorState::updateGui() {
 	this->texSelector->update(sf::Vector2f(this->mousePosWindow));
 
 	if (!this->texSelector->getActive()) {
-		this->selectorRect.setPosition(
-			{ this->mousePosGrid.x * this->stateData->gridSize,
-			this->mousePosGrid.y * this->stateData->gridSize }
-		);
+		if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_PRESSED || InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_PRESSED)
+		{
+			std::cout << "pressed\n";
+			selectorPos = this->selectorRect.getPosition();
+			mouseGridPre = mousePosGrid;
+
+			if (this->ZLocked == true)
+			{
+				this->mouseGrid3Pre = { this->mousePosGrid.x, this->mousePosGrid.y, this->mouseGrid3Pre.z };
+			}
+			else
+			{
+				this->mouseGrid3Pre = { this->mousePosGrid.x, this->mouseGrid3Pre.y, this->mouseGrid3Pre.y - this->mousePosGrid.y };
+			}
+		}
+		else if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_HELD || InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_HELD)
+		{
+			//std::cout << "held\n";
+			this->selectorRect.setSize(
+				static_cast<sf::Vector2f>(mousePosGrid) * gridSize - selectorPos != sf::Vector2f(0.f, 0.f) ? static_cast<sf::Vector2f>(mousePosGrid) * gridSize - selectorPos : sf::Vector2f(gridSize, gridSize)
+			);
+		}
+		else if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_RELEASED)
+		{
+			//std::cout << "released\n";
+			this->selectorRect.setSize(sf::Vector2f(gridSize, gridSize));
+
+			int rows = static_cast<int>(mouseGrid3D.x - mouseGrid3Pre.x);
+			int columns = 0;
+
+			if (this->ZLocked == true)
+			{
+				columns = static_cast<int>(mouseGrid3D.y - mouseGrid3Pre.y);
+			}
+			else
+			{
+				columns = static_cast<int>(mouseGrid3D.z - mouseGrid3Pre.z);
+			}
+
+			std::cout << rows << " ROWS\n";
+			std::cout << columns << " COLUMNS\n";
+
+			for (int i = 0; i != columns; columns < 0 ? --i : ++i)
+				for (int j = 0; j != rows; rows < 0 ? --j : ++j)
+					if (this->ZLocked == true)
+						this->tileMap->addTile(this->mouseGrid3Pre.x + j, this->mouseGrid3Pre.y + i, this->mouseGrid3Pre.z, this->textureRect, FLOOR);
+					else
+						this->tileMap->addTile(this->mouseGrid3Pre.x + j, this->mouseGrid3Pre.y, this->mouseGrid3Pre.z + i, this->textureRect, FLOOR);
+
+			this->selectorRect.setPosition(
+				{ this->mousePosGrid.x * this->stateData->gridSize,
+				this->mousePosGrid.y * this->stateData->gridSize}
+			);
+		}
+		else if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_RELEASED)
+		{
+			//std::cout << "released\n";
+			this->selectorRect.setSize(sf::Vector2f(gridSize, gridSize));
+
+			int rows = static_cast<int>(mouseGrid3D.x - mouseGrid3Pre.x);
+			int columns = 0;
+
+			if (this->ZLocked == true)
+			{
+				columns = static_cast<int>(mouseGrid3D.y - mouseGrid3Pre.y);
+			}
+			else
+			{
+				columns = static_cast<int>(mouseGrid3D.z - mouseGrid3Pre.z);
+			}
+
+			for (int i = 0; i != columns; columns < 0 ? --i : ++i)
+				for (int j = 0; j != rows; rows < 0 ? --j : ++j)
+					if (this->ZLocked == true)
+						this->tileMap->removeTile(this->mouseGrid3Pre.x + j, this->mouseGrid3Pre.y + i, this->mouseGrid3Pre.z);
+					else
+						this->tileMap->removeTile(this->mouseGrid3Pre.x + j, this->mouseGrid3Pre.y, this->mouseGrid3Pre.z + i);
+
+			this->selectorRect.setPosition(
+				{ this->mousePosGrid.x * this->stateData->gridSize,
+				this->mousePosGrid.y * this->stateData->gridSize}
+			);
+		}
+		else
+		{
+			this->selectorRect.setPosition(
+				{ this->mousePosGrid.x * this->stateData->gridSize,
+				this->mousePosGrid.y * this->stateData->gridSize}
+			);
+
+		}
 	}
 
 	std::stringstream ss;
-	ss << this->mousePosView.x << " " << mousePosView.y << "\n" << this->textureRect.position.x << " " << this->textureRect.position.y;
+	ss << this->mouseGrid3D.x << " " << mouseGrid3D.y << " " << mouseGrid3D.z << "\n" << this->textureRect.position.x << " " << this->textureRect.position.y;
 
-	gui_manager.textLabels["CURSON_TEXT"]->setString(ss.str());
-	gui_manager.textLabels["CURSON_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
+	gui_manager.textLabels["CURSOR_TEXT"]->setString(ss.str());
+	gui_manager.textLabels["CURSOR_TEXT"]->reposition(mousePosView.x + 100.f, mousePosView.y - 50.f);
 }
 
 void EditorState::updatePauseMenuButtons(const float& dt) {
@@ -198,9 +297,9 @@ void EditorState::update(const float& dt) {
 	this->updateInput(dt);
 
 	if (!this->paused) {
-		this->updateGui();
 		this->updateButtons();
 		this->updateEditorInput(dt);
+		this->updateGui();
 	}
 	else {
 		this->pmenu->update(this->mousePosView);
@@ -223,9 +322,12 @@ void EditorState::renderGui(sf::RenderTarget& target) {
 
 void EditorState::render(sf::RenderTarget* target) {
 	if (!target)
-		target = this->stateData->window;
+		target = this->stateData->renderTexture;
+
+	target->setView(*this->stateData->view);
 
 	this->tileMap->render(*target);
+	target->draw(*tileChunk);
 
 	this->renderGui(*target);
 	this->renderButtons(*target);

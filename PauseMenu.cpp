@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "PauseMenu.h"
 
-PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const sf::Texture& frameTexture, sf::RenderTarget& target)
-	: font(font), menu_text(font), gui_manager(target) {
+PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float& tileWidth, const std::string frameMapName)
+	: font(font), menu_text(font), gui_manager() {
 	this->background.setSize(
 		sf::Vector2f(
 			static_cast<float>(baseResolution.size.x),
@@ -19,7 +19,7 @@ PauseMenu::PauseMenu(sf::VideoMode& baseResolution, sf::Font& font, const float&
 		{static_cast<float>(baseResolution.size.x) / 4.f,
 		static_cast<float>(baseResolution.size.y) - 90.f} },
 		tileWidth,
-		frameTexture
+		frameMapName
 	);
 
 	gui_manager.frames["PAUSE_MENU_FRAME"]->recolor(sf::Color(255, 255, 255, 200));
@@ -45,7 +45,7 @@ PauseMenu::~PauseMenu() {
 //}
 
 const bool PauseMenu::isButtonPressed(const std::string name) {
-	return false;
+	return buttonPressed;
 }
 
 void PauseMenu::addButton(const std::string name, float y, const std::string text) {
@@ -59,6 +59,13 @@ void PauseMenu::addButton(const std::string name, float y, const std::string tex
 		this->font, text,
 		12
 	);
+
+
+	auto func = [&]() {
+		this->buttonPressed = true;
+	};
+
+	gui_manager.textButtons[name]->subscribeToPressEvent(func);
 
 	/*
 	gui::button_info(

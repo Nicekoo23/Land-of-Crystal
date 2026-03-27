@@ -1,13 +1,12 @@
 #pragma once
 
-#include "GUIManager.h"
 #include "State.h"
 #include "PauseMenu.h"
 #include "Gui.h"
 #include "TileMap.h"
 #include "BattleEntity.h"
 #include "TweenComp.h"
-
+#include "BattleUI.h"
 
 enum BattleInfo {
 	BATTLE_START,
@@ -27,106 +26,15 @@ enum TurnType {
 	TURN_ENEMY
 };
 
-enum CommandInfo {
-	COMMAND_EXECUTE_UNSTARTED = 0,
-	COMMAND_EXECUTE_STARTED,
-	COMMAND_EXECUTE_FINISHED,
-};
-
-enum ActionQueueInfo {
-	QUEUE_EXECUTION_UNSTARTED = 0,
-	QUEUE_EXECUTION_STARTED,
-	QUEUE_EXECUTION_FINISHED,
-};
-
-
-class ActionCommand {
-protected:
-	CommandInfo execution_info;
-
-	std::string casterName;
-	std::string targetName;
-
-	bool haltQueue = false;
-
-public:
-	virtual ~ActionCommand();
-
-	[[nodiscard]] CommandInfo getExecutionInfo() const { return this->execution_info; }
-	[[nodiscard]] const std::string getCasterName() const { return this->casterName; }
-	[[nodiscard]] const std::string getTargetName() const { return this->targetName; }
-
-	// pass the entity and target names
-	ActionCommand(bool haltQueue, std::string casterName, std::string targetName);
-
-	// pass the mutable entity and target during execution, provided by ActionQueue and in turn, BattleState
-	virtual void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target) = 0;
-};
-
-class DelayCommand : public ActionCommand
-{
-protected:
-	ClockComp clockComp;
-	float delayAmount;
-public:
-	DelayCommand(bool haltQueue, std::string casterName, std::string targetName, float delay_amount);
-
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
-};
-
-class AnimationCommand : public ActionCommand {
-protected:
-	uint64_t animQueueId;
-	std::string animName;
-
-public:
-	AnimationCommand(bool haltQueue, std::string casterName, std::string targetName, std::string animName);
-
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
-};
-
-class AttackCommand : public ActionCommand {
-protected:
-	float damage = 0.f;
-public:
-
-	// pass the entity and target names
-	AttackCommand(bool haltQueue, std::string casterName, std::string targetName, float rawDamage);
-
-	// pass the mutable entity and target during execution, provided by ActionQueue and in turn, BattleState
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
-};
-
-
-
-
-class ActionQueue {
-private:
-	std::deque<std::shared_ptr<ActionCommand>> commands;
-
-	ActionQueueInfo queueInfo = QUEUE_EXECUTION_UNSTARTED;
-public:
-	ActionQueue();
-	~ActionQueue();
-
-	[[nodiscard]] ActionQueueInfo getQueueInfo() const { return this->queueInfo; }
-
-	void pushIntoQueue(std::shared_ptr<ActionCommand> command);
-
-	void executeQueue(std::function<std::shared_ptr<BattleEntity>(std::string name)> getBattleEntity);
-	void clearQueue();
-};
-
-
-
 
 class BattleState : public State {
 	friend class ActionQueue;
 private:
 	sf::Font font;
-	sf::Text cursorText;
+	//sf::Text cursorText;
 	PauseMenu* pmenu;
 
+	BattleUI ui;
 	gui::GuiManager gui_manager;
 
 	std::unordered_map<std::string, std::shared_ptr<BattlePlayer>> players;
@@ -135,15 +43,32 @@ private:
 	ClockComp clock;
 
 	TurnInfo turn_status = TURN_UNSTARTED;
-
 	TurnType first_turn = TURN_UNDECIDED;
 	TurnType second_turn = TURN_UNDECIDED;
-
 	int turn_count = 0;
 
-	std::shared_ptr<ActionQueue> action_queue;
+	sf::View* stateView;
+
+	std::unique_ptr<ActionQueue> turn_queue;
+	std::unique_ptr<ActionQueue> multi_turn_queue;
 
 	//std::shared_ptr<TweenComp> tweenComp;
+	std::vector<Ability> plr_1 = {
+		{ 1, "Single Shot", "Fires a single projectile of magic" },
+		{ 2, "Duo Shot", "Fires two projectiles of magic" },
+		{ 3, "Tri Shot", "Fires three projectiles of magic" },
+	};
+
+	std::vector<Ability> plr_2 = {
+		{ 1, "Slash", "Fires an arc that damages armor" },
+		{ 2, "World Destroying Attack", "Destroys the direction entirely" },
+		{ 3, "Cocoon", "Spin the silky thread of chrysalism" },
+	};
+
+	std::array<std::vector<Ability>, 2> player_abilities = {
+		plr_1,
+		plr_2
+	};
 
 	[[nodiscard]] const TurnType getTurnType() const
 	{
@@ -167,6 +92,9 @@ private:
 
 	void addPlayers();
 	void addEnemies(sf::Texture& enemyTexture);
+
+	void playerTurn();
+	void enemyTurn();
 
 	//void performTurn();
 

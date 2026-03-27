@@ -150,7 +150,8 @@ namespace twn
 			// resets the tween
 			void reset()
 			{
-				this->value = this->startValue;
+				this->value = this->targetValue;
+				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
 			}
 		};
 
@@ -184,7 +185,7 @@ namespace twn
 				this->callable(this->propertyName, value.x, value.y, value.z, 0.f);
 			}
 
-			void reset() { this->value = this->targetValue; }
+			void reset() { this->value = this->targetValue; this->callable(this->propertyName, value.x, value.y, value.z, 0.f); }
 		};
 
 		class Vector2f_Tween_Entry : public Tween_Entry_Base
@@ -210,12 +211,15 @@ namespace twn
 						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.x, this->targetValue.x - this->startValue.x, tweenTime),
 						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.y, this->targetValue.y - this->startValue.y, tweenTime)
 				};
+
+
 				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
 			}
 
 			void reset()
 			{
-				this->value = this->startValue;
+				this->value = this->targetValue;
+				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
 			}
 		};
 
@@ -250,7 +254,8 @@ namespace twn
 
 			void reset()
 			{
-				this->value = this->startValue;
+				this->value = this->targetValue;
+				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
 			}
 
 		};
@@ -282,6 +287,7 @@ namespace twn
 			TweenBatch(uint64_t ownerId, uint64_t id, uint64_t priority, EasingStyle easeStyle, float duration, PlayType playType, int repeatTimes = 1)
 				: _tween_id(id), _priority(priority), ownerId(ownerId)
 			{
+				this->playType = playType;
 				this->easeStyle = easeStyle;
 				this->tweenTime = duration;
 				this->repeatTimes = repeatTimes;
@@ -311,7 +317,7 @@ namespace twn
 				if (this->paused == true) { return this->done; }
 
 				float timePassed = static_cast<float>(clockComp.getElapsedTimeSinceStamp());
-				if (this->tweenTime - timePassed > 0.001)
+				if (this->tweenTime - timePassed > 1.f)
 					for (auto twn : tweens)
 						twn->play(dt, timePassed, tweenTime);
 				else
@@ -353,7 +359,7 @@ namespace twn
 		public:
 			bool operator() (std::shared_ptr<TweenBatch>& a, std::shared_ptr<TweenBatch>& b) const
 			{
-				return a->_priority >= b->_priority;
+				return a->_priority < b->_priority;
 			}
 		};
 
@@ -431,7 +437,6 @@ namespace twn
 		{
 			if (this->tweenQueue.empty() == true)
 				return 0;
-
 			return this->tweenQueue.top()->ownerId;
 		}
 
@@ -439,8 +444,14 @@ namespace twn
 		{
 			if (this->getStoredOwnerId() == 0)
 				return false;
-
 			return this->getStoredOwnerId() == ownerId;
+		}
+
+		[[nodiscard]] const bool isBatchPlayed(const uint64_t ownerId) const
+		{
+			if (this->isSameId(ownerId) && this->tweenQueue.top()->done)
+				return true;
+			return false;
 		}
 
 		void playQueue(const float& dt);

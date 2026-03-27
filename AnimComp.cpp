@@ -28,7 +28,7 @@ const bool AnimComp::isDone(const uint64_t internal_anim_id)
 	{
 		if (animEntry->_anim_id == internal_anim_id)
 		{
-			std::cout << animEntry->_anim_id << "\n";
+			//std::cout << animEntry->_anim_id << "\n";
 			if (animEntry->_anim_id == this->animationQueue.front()->_anim_id)
 			{
 				//std::cout << "MATCHED" << "\n";

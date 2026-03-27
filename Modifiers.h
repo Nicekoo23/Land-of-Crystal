@@ -1,7 +1,7 @@
 #pragma once
 
 // datatype used for all modifiers
-typedef float mod_val;
+typedef double mod_val;
 	// How does one be transparent at birth
 
 // Phenotype modifiers directly affect visible characteristics and behaviors

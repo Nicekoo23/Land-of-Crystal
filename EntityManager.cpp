@@ -4,8 +4,8 @@
 xorshiftr128plus_state EntityManager::seed = { 342342, 92555 };
 
 void EntityManager::init(sf::Texture& texture) {
-	for (int i = 0; i < 5; ++i) {
-		for (int j = 0; j < 5; ++j) {
+	for (int i = 0; i < 10; ++i) {
+		for (int j = 0; j < 10; ++j) {
 			float xpos = 50.f + 30.f * i;
 			float ypos = 50.f + 30.f * j;
 

@@ -13,7 +13,7 @@ void BattleEntity::createHitboxComponent(const float offset_x, const float offse
 void BattleEntity::createAnimationComponent(const sf::Texture& texture_sheet)
 {
 	// REMOVE THE CONST_CAST EVENTUALLY
-	animComp = std::shared_ptr<AnimComp>(new AnimComp(this->entity, const_cast<sf::Texture&>(texture_sheet)));
+	animComp = std::unique_ptr<AnimComp>(new AnimComp(this->entity, const_cast<sf::Texture&>(texture_sheet)));
 
 	//animComp->addAnimation("THE_ONE_ATTACK", 12.f, 0, 1, 10, 1, 48, 160);
 }
@@ -27,6 +27,8 @@ BattleEntity::BattleEntity(const long& id, sf::Vector2f position, std::shared_pt
 	createHitboxComponent(0.f, 0.f, spriteExtent.x, spriteExtent.y);
 	createAnimationComponent(battleTextureAtlas);
 
+	twnComp = std::unique_ptr<twn::TweenComp>(new twn::TweenComp());
+
 	this->entityModifier = modifier;
 }
 
@@ -39,7 +41,8 @@ BattleEntity::~BattleEntity()
 
 void BattleEntity::update(const float& dt)
 {
-
+	this->animComp->playQueue(dt);
+	this->twnComp->playQueue(0.f);
 }
 
 void BattleEntity::render(sf::RenderTarget& target)
@@ -64,6 +67,8 @@ BattlePlayer::~BattlePlayer()
 
 void BattlePlayer::update(const float& dt)
 {
+	this->animComp->playQueue(dt);
+	this->twnComp->playQueue(0.f);
 }
 
 void BattlePlayer::render(sf::RenderTarget& target)

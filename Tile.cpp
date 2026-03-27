@@ -49,7 +49,7 @@ Tile::Tile(float x, float y, float width, float height, sf::Texture& texture, co
 //}
 
 Tile::~Tile() {
-	;
+	
 }
 
 const sf::IntRect Tile::getTopIntRect()
