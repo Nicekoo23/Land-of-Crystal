@@ -11,7 +11,7 @@ namespace gui {
 		sf::Vector2f size;
 	};
 
-	struct GuiManager {
+	class GuiManager {
 	private:
 		/*struct Comparator {
 			bool operator()(const std::shared_ptr<gui::UIObject>& a, const std::shared_ptr<gui::UIObject>& b) const

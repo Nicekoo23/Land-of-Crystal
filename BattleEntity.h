@@ -11,10 +11,10 @@ class BattleEntity
 protected:
 	const long id;
 
-	std::shared_ptr<ModifierComponent> entityModifier;
+	ModifierComponent entityModifier;
 	sf::Sprite entity;
 
-	std::shared_ptr<HitboxComp> hitboxComp;
+	//HitboxComp hitboxComp;
 	//std::shared_ptr<MoveComp> moveComp;
 
 	void createHitboxComponent(
@@ -24,24 +24,24 @@ protected:
 	void createAnimationComponent(const sf::Texture& texture_sheet);
 
 public:
-	std::unique_ptr<AnimComp> animComp;
-	std::unique_ptr<twn::TweenComp> twnComp;
+	AnimComp animComp;
+	twn::TweenComp twnComp;
 
-	BattleEntity(const long& id, sf::Vector2f position, std::shared_ptr<ModifierComponent> modifier, const sf::Texture& battleTextureAtlas, sf::Vector2f spriteExtent);
+	BattleEntity(const long& id, sf::Vector2f position, ModifierComponent modifier, const sf::Texture& battleTextureAtlas, sf::Vector2f spriteExtent);
 	~BattleEntity();
 
-	[[nodiscard]] const std::shared_ptr<ModifierComponent> getModifierComp() const { return this->entityModifier; }
-	[[nodiscard]] const sf::Vector2f getPosition() const { return this->entity.getPosition(); }
+	const ModifierComponent getModifierComp() const { return this->entityModifier; }
+	const sf::Vector2f getPosition() const { return this->entity.getPosition(); }
 
-	virtual void setPhenotypeValue(ptm_k key, mod_val value) { this->entityModifier->phenotypes[key] = value; }
+	virtual void setPhenotypeValue(ptm_k key, mod_val value) { this->entityModifier.phenotypes[key] = value; }
 	virtual void takeDamage(mod_val damage)
 	{
-		if (damage >= this->entityModifier->phenotypes[MAX_HEALTH] || damage >= this->entityModifier->phenotypes[HEALTH]) {
+		if (damage >= this->entityModifier.phenotypes[MAX_HEALTH] || damage >= this->entityModifier.phenotypes[HEALTH]) {
 			setPhenotypeValue(HEALTH, 0.f);
 		}
 		else
 		{
-			setPhenotypeValue(HEALTH, this->entityModifier->phenotypes[HEALTH] - damage);
+			setPhenotypeValue(HEALTH, this->entityModifier.phenotypes[HEALTH] - damage);
 			//std::cout << "DAMAGE : " << damage << "\n";
 		}
 	};
@@ -72,7 +72,7 @@ struct Ability
 {
 	uint32_t id = 0;
 	std::string name = "PLACEHOLDER";
-	std::string desc = "LOREM IPSUM DOLO SIT AMER";
+	std::string desc = "LOREM IPSUM DOLOR SIT AMON";
 };
 
 
@@ -82,7 +82,7 @@ private:
 public:
 	//std::vector<Ability> abilities;
 
-	BattlePlayer(sf::Vector2f position, std::shared_ptr<ModifierComponent> modifier, const sf::Texture& battleTextureAtlas, sf::Vector2f spriteExtent, std::shared_ptr<Player> player);
+	BattlePlayer(sf::Vector2f position, ModifierComponent modifier, const sf::Texture& battleTextureAtlas, sf::Vector2f spriteExtent, std::shared_ptr<Player> player);
 	~BattlePlayer();
 
 	void addAbilityList(const std::vector<Ability>& abilities)

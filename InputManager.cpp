@@ -53,7 +53,6 @@ void InputManager::updateInputs() {
 		if (sf::Keyboard::isKeyPressed(static_cast<sf::Keyboard::Key>(i)) == true &&
 			InputManager::keyboardKeys[i] == INPUT_UNUSED)
 		{
-			std::cout << "PRESSED" << "\n";
 			InputManager::keyboardKeys[i] = INPUT_PRESSED;
 		}
 		else if (sf::Keyboard::isKeyPressed(static_cast<sf::Keyboard::Key>(i)) == true &&

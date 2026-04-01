@@ -228,3 +228,14 @@ void twn::TweenComp::unpause()
 {
 	this->paused = false;
 }
+
+void twn::TweenComp::skipToEndAndFinish()
+{
+	if (this->tweenQueue.empty())
+		return;
+
+	while (!this->tweenQueue.empty()) {
+		this->tweenQueue.top()->reset();
+		this->tweenQueue.pop();
+	}
+}

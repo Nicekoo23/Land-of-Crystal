@@ -119,8 +119,10 @@ namespace twn
 				this->callable = fn;
 				this->propertyName = propertyName;
 			}
+			virtual ~Tween_Entry_Base() {};
 
 			virtual void reset() = 0;
+			virtual void finish() = 0;
 
 		};
 
@@ -149,6 +151,11 @@ namespace twn
 
 			// resets the tween
 			void reset()
+			{
+				this->value = this->startValue;
+				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
+			}
+			void finish()
 			{
 				this->value = this->targetValue;
 				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
@@ -185,7 +192,16 @@ namespace twn
 				this->callable(this->propertyName, value.x, value.y, value.z, 0.f);
 			}
 
-			void reset() { this->value = this->targetValue; this->callable(this->propertyName, value.x, value.y, value.z, 0.f); }
+			void reset() 
+			{ 
+				this->value = this->startValue; 
+				this->callable(this->propertyName, value.x, value.y, value.z, 0.f); 
+			}
+			void finish()
+			{
+				this->value = this->targetValue;
+				this->callable(this->propertyName, value.x, value.y, value.z, 0.f);
+			}
 		};
 
 		class Vector2f_Tween_Entry : public Tween_Entry_Base
@@ -217,6 +233,11 @@ namespace twn
 			}
 
 			void reset()
+			{
+				this->value = this->startValue;
+				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
+			}
+			void finish()
 			{
 				this->value = this->targetValue;
 				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
@@ -253,6 +274,11 @@ namespace twn
 			}
 
 			void reset()
+			{
+				this->value = this->startValue;
+				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
+			}
+			void finish()
 			{
 				this->value = this->targetValue;
 				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
@@ -327,18 +353,14 @@ namespace twn
 						this->repeated += 1;
 						if (this->repeatTimes == this->repeated)
 						{
-							this->done = true;
-							for (auto twn : tweens)
-								twn->reset();
+							this->finish();
 						}
 						else
 							this->reset();
 					}
 					else if (this->playType == PLAY_ONCE)
 					{
-						this->done = true;
-						for (auto twn : tweens)
-							twn->reset();
+						this->finish();
 					}
 				}
 
@@ -351,6 +373,12 @@ namespace twn
 				this->done = false;
 				for (auto twn : tweens)
 					twn->reset();
+			}
+			void finish()
+			{
+				this->done = true;
+				for (auto twn : tweens)
+					twn->finish();
 			}
 		};
 
@@ -459,6 +487,8 @@ namespace twn
 
 		void pause();
 		void unpause();
+
+		void skipToEndAndFinish();
 	};
 };
 

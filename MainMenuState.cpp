@@ -104,7 +104,7 @@ void MainMenuState::initButtons() {
 		std::cout << "TESTBUTTON1 PRESSED!\n";
 	};
 
-	guiLib.wid_container.button_widgets["TestButton1"].second->subscribeToPressEvent(CLICK_FUNC);
+	guiLib.button_widgets["TestButton1"].second->subscribeToPressEvent(CLICK_FUNC);
 
 
 
@@ -121,7 +121,7 @@ void MainMenuState::initButtons() {
 		str
 	);
 
-	guiLib.wid_container.text_label_widgets["TestLabel"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
+	guiLib.text_label_widgets["TestLabel"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
 
 	guiLib.createFrame(
 		"LabelFrame",
@@ -133,8 +133,8 @@ void MainMenuState::initButtons() {
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.frame_widgets["LabelFrame"].first,
-		guiLib.wid_container.text_label_widgets["TestLabel"].first
+		guiLib.frame_widgets["LabelFrame"].first,
+		guiLib.text_label_widgets["TestLabel"].first
 	);
 
 	guiLib.createList(
@@ -156,38 +156,38 @@ void MainMenuState::initButtons() {
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.frame_widgets["TestListBase"].first,
-		guiLib.wid_container.list_widgets["TestList"].first
+		guiLib.frame_widgets["TestListBase"].first,
+		guiLib.list_widgets["TestList"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.frame_widgets["TestFrame"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.frame_widgets["TestFrame"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.button_widgets["TestButton1"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.button_widgets["TestButton1"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.frame_widgets["TestFrame2"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.frame_widgets["TestFrame2"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.frame_widgets["TestFrame3"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.frame_widgets["TestFrame3"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.frame_widgets["TestFrame4"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.frame_widgets["TestFrame4"].first
 	);
 
 	guiLib.makeOwnership(
-		guiLib.wid_container.list_widgets["TestList"].first,
-		guiLib.wid_container.frame_widgets["TestFrame5"].first
+		guiLib.list_widgets["TestList"].first,
+		guiLib.frame_widgets["TestFrame5"].first
 	);
 
 	int i = 0;
@@ -207,8 +207,8 @@ void MainMenuState::initButtons() {
 		);
 
 		guiLib.makeOwnership(
-			guiLib.wid_container.list_widgets["TestList"].first,
-			guiLib.wid_container.frame_widgets[first_id + second_id].first
+			guiLib.list_widgets["TestList"].first,
+			guiLib.frame_widgets[first_id + second_id].first
 		);
 	}
 
@@ -338,8 +338,8 @@ void MainMenuState::update(const float& dt) {
 	if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Right) == INPUT_HELD)
 	{
 		//guiLib.getWidget<gui2::FrameWidget>("LabelFrame").second->reposition(this->mousePosView.x, this->mousePosView.y);
-		guiLib.wid_container.frame_widgets["LabelFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
-		guiLib.wid_container.frame_widgets["TestListBase"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+		guiLib.frame_widgets["LabelFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+		guiLib.frame_widgets["TestListBase"].second->reposition(this->mousePosView.x, this->mousePosView.y);
 	}
 
 	if (InputManager::returnKeyAction(sf::Keyboard::Key::C) == INPUT_PRESSED)
@@ -347,13 +347,13 @@ void MainMenuState::update(const float& dt) {
 		auto width = Randomizer::getRandomNumber() % 1000;
 		auto height = Randomizer::getRandomNumber() % 500;
 
-		guiLib.wid_container.frame_widgets["LabelFrame"].second->resize(width, height);
-		guiLib.wid_container.text_label_widgets["TestLabel"].second->resize(width, height);
+		guiLib.frame_widgets["LabelFrame"].second->resize(width, height);
+		guiLib.text_label_widgets["TestLabel"].second->resize(width, height);
 	}
 
 	if (InputManager::returnKeyAction(sf::Keyboard::Key::V) == INPUT_PRESSED)
 	{
-		guiLib.destroyWidget(guiLib.wid_container.list_widgets["TestList"].first);
+		guiLib.destroyWidget(guiLib.list_widgets["TestList"].first);
 	}
 
 	this->updateButtons();

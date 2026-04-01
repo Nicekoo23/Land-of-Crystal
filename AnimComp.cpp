@@ -79,8 +79,8 @@ const uint64_t AnimComp::addToQueue(const std::string animID, bool isPriority, u
 	//std::cout << "ID : " << id << "\n";
 
 	animationQueue.push_back(
-		std::shared_ptr<AnimQueueEntry>(
-			new AnimQueueEntry(
+		std::make_shared<AnimQueueEntry>(
+			AnimQueueEntry(
 				id,
 				this->animations[animID],
 				isPriority,
@@ -88,6 +88,10 @@ const uint64_t AnimComp::addToQueue(const std::string animID, bool isPriority, u
 			)
 		)
 	);
+
+	if (!this->animationQueue.empty()) {
+		this->curRect = this->animationQueue.front()->animation->curRect;
+	}
 
 	return id;
 }
@@ -216,6 +220,7 @@ void AnimComp::playQueue(const float& dt) {
 			}
 
 			this->animationQueue.front()->animation->play(100.f * dt);
+			this->curRect = this->animationQueue.front()->animation->curRect;
 		}
 	}
 	// animation is PLAY ONCE
@@ -240,7 +245,7 @@ void AnimComp::playQueue(const float& dt) {
 			}
 
 			this->animationQueue.front()->animation->play(100.f * dt);
-
+			this->curRect = this->animationQueue.front()->animation->curRect;
 			//std::cout << "DONE : " << this->animationQueue.front()->animation->done << "\n";
 		}
 	}

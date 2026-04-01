@@ -41,7 +41,8 @@ public:
 	ActionCommand(bool haltQueue, std::string casterName, std::string targetName);
 
 	// pass the mutable entity and target during execution, provided by ActionQueue and in turn, BattleState
-	virtual void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target) = 0;
+	virtual void startExecution(BattleEntity* caster, BattleEntity* target) = 0;
+	virtual void onRemove(BattleEntity* caster, BattleEntity* target) {};
 };
 
 class DelayCommand : public ActionCommand
@@ -50,9 +51,10 @@ protected:
 	ClockComp clockComp;
 	float delayAmount;
 public:
+	// delay_amount in milliseconds (1000.f = 1 second)
 	DelayCommand(bool haltQueue, std::string casterName, std::string targetName, float delay_amount);
 
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
+	void startExecution(BattleEntity* caster, BattleEntity* target);
 };
 
 class AnimationCommand : public ActionCommand {
@@ -63,7 +65,7 @@ protected:
 public:
 	AnimationCommand(bool haltQueue, std::string casterName, std::string targetName, std::string animName);
 
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
+	void startExecution(BattleEntity* caster, BattleEntity* target);
 };
 
 class TweenCommand : public ActionCommand {
@@ -78,9 +80,11 @@ protected:
 	float time;
 	ShakeDirection dir;
 public:
+	// time in milliseconds (1000.f = 1 second)
 	ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f shake_intensity, ShakeDirection dir, float time);
 
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
+	void startExecution(BattleEntity* caster, BattleEntity* target);
+	void onRemove(BattleEntity* caster, BattleEntity* target);
 };
 
 class DamageDisplayCommand : public ActionCommand
@@ -98,7 +102,7 @@ protected:
 public:
 	GuiWaitCommand(bool haltQueue, std::string casterName, std::string targetName, std::function<bool()> queryFunc);
 
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
+	void startExecution(BattleEntity* caster, BattleEntity* target);
 };
 
 class AttackCommand : public ActionCommand
@@ -111,7 +115,7 @@ public:
 	AttackCommand(bool haltQueue, std::string casterName, std::string targetName, float rawDamage);
 
 	// pass the mutable entity and target during execution, provided by ActionQueue and in turn, BattleState
-	void startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target);
+	void startExecution(BattleEntity* caster, BattleEntity* target);
 };
 
 class RegenCommand : public ActionCommand
@@ -134,6 +138,6 @@ public:
 
 	void pushIntoQueue(std::shared_ptr<ActionCommand> command);
 
-	void executeQueue(std::function<std::shared_ptr<BattleEntity>(std::string name)> getBattleEntity);
+	void executeQueue(std::function<BattleEntity*(std::string name)> getBattleEntity);
 	void clearQueue();
 };

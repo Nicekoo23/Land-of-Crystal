@@ -151,7 +151,6 @@
   <ItemGroup>
     <ClCompile Include="AnimComp.cpp" />
     <ClCompile Include="BattleState.cpp" />
-    <ClCompile Include="BattleUI.cpp" />
     <ClCompile Include="CameraComp.cpp" />
     <ClCompile Include="Chunk.cpp" />
     <ClCompile Include="Chunker.cpp" />
@@ -198,7 +197,6 @@
   <ItemGroup>
     <ClInclude Include="AnimComp.h" />
     <ClInclude Include="BattleState.h" />
-    <ClInclude Include="BattleUI.h" />
     <ClInclude Include="CameraComp.h" />
     <ClInclude Include="Chunk.h" />
     <ClInclude Include="Chunker.h" />

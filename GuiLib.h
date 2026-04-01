@@ -1,7 +1,5 @@
 #pragma once
 
-#include "TweenComp.h"
-
 namespace gui2 {
 	enum BUTTON_STATES {
 		BTN_IDLE = 0,
@@ -61,7 +59,8 @@ namespace gui2 {
 	struct ButtonDelegate : public Delegate
 	{
 		std::function<void()> onPress;
-		std::function<void()> onHover;
+		std::function<void()> onHoverStart;
+		std::function<void()> onHoverEnd;
 	};
 
 	class Widget {
@@ -71,7 +70,7 @@ namespace gui2 {
 
 		sf::RectangleShape shape;
 
-		sf::Vector2f position, size;
+		sf::Vector2f position{}, size{};
 
 		Delegate eventCallbacks;
 
@@ -93,22 +92,36 @@ namespace gui2 {
 		virtual void setupDefaultColors() {};
 		virtual void updateTween()
 		{
-			this->tweenComp.playQueue(0.f);
+			//this->tweenComp.playQueue(0.f);
+		};
+		virtual void removeChild(gui2::gui_uuid child_id) {
+			for (auto render_itr = this->child_widgets.begin(); render_itr != this->child_widgets.end();)
+			{
+				if (render_itr->first.self_id == child_id.self_id)
+				{
+					render_itr = this->child_widgets.erase(render_itr);
+					break;
+				}
+				else
+				{
+					++render_itr;
+				}
+			}
 		};
 
 	public:
 		bool disabled = false;
-		twn::TweenComp tweenComp;
+		//twn::TweenComp tweenComp;
 
-		[[nodiscard]] sf::Vector2f getPosition() const
+		sf::Vector2f getPosition() const
 		{
 			return this->position;
 		}
-		[[nodiscard]] sf::Vector2f getSize() const
+		sf::Vector2f getSize() const
 		{
 			return this->size;
 		}
-		[[nodiscard]] bool isWithinBounds(sf::Vector2f pos)
+		bool isWithinBounds(sf::Vector2f pos)
 		{
 			return this->shape.getGlobalBounds().contains(pos);
 		}
@@ -250,6 +263,11 @@ namespace gui2 {
 		};
 	};
 
+	class FolderWidget : public Widget
+	{
+
+	};
+
 	class FrameWidget : public Widget
 	{
 		friend class GuiLib;
@@ -278,7 +296,7 @@ namespace gui2 {
 			const float tileWidth,
 			tex::TextureAtlas& atlas);
 
-		~FrameWidget();
+		virtual ~FrameWidget();
 
 		sf::FloatRect getExtent();
 
@@ -314,7 +332,7 @@ namespace gui2 {
 			float width, float height,
 			unsigned charSize, sf::Font& font,
 			std::string text);
-		~TextLabelWidget();
+		virtual ~TextLabelWidget();
 
 		[[nodiscard]] sf::Text returnText() const {
 			return this->text;
@@ -360,7 +378,7 @@ namespace gui2 {
 			gui2::IMG_PROPERTY sizeProp
 		);
 
-		~ImageLabelWidget();
+		virtual ~ImageLabelWidget();
 
 		void reposition(float newX, float newY);
 		void resize(float newWidth, float newHeight);
@@ -408,14 +426,19 @@ namespace gui2 {
 		{
 			this->eventCallbacks.onPress = onPress;
 		}
-		void subscribeToHoverEvent(std::function<void()> onHover)
+		void subscribeToHoverStartEvent(std::function<void()> onHoverStart)
 		{
-			this->eventCallbacks.onHover = onHover;
+			this->eventCallbacks.onHoverStart = onHoverStart;
+		}
+		void subscribeToHoverEndEvent(std::function<void()> onHoverEnd)
+		{
+			this->eventCallbacks.onHoverEnd = onHoverEnd;
 		}
 
 		void onPress();
 		void onRelease();
-		void onHover();
+		void onHoverStart();
+		void onHoverEnd();
 
 		virtual void update(const sf::Vector2f& mousePos);
 		virtual void render(sf::RenderTarget& target);
@@ -432,19 +455,22 @@ namespace gui2 {
 		{
 			this->colors["TEXT_COLOR"] = sf::Color::White;
 		}
+		void removeChild(gui2::gui_uuid child_id);
 	public:
 		ListWidget(
 			float x, float y,
 			float width, float height,
 			float padding_x, float padding_y,
 			float objWidth, float objHeight);
-		~ListWidget();
+		virtual ~ListWidget();
 
 		/*GenericUIList(
 			float x, float y, uint64_t z_index,
 			float width, float height,
 			float objWidth, float objHeight
 		);*/
+
+		void recalculate();
 
 		void addChild(gui2::gui_uuid child_uuid, std::shared_ptr<gui2::Widget> child_widget);
 
@@ -486,25 +512,12 @@ namespace gui2 {
 
 	};
 
-	// Widget Container contains maps with every widget type and their associated uuid, All states must have this and access each widget from here. This comes with the GuiLib
-	struct WidgetContainer {
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::FrameWidget>>> frame_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::TextLabelWidget>>> text_label_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ImageLabelWidget>>> image_label_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ListWidget>>> list_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>> button_widgets;
-
-	};
-
 	typedef std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>>::reverse_iterator rev_btn_itr;
 	typedef std::multimap<gui2::gui_uuid, std::weak_ptr<gui2::Widget>, cmp>::reverse_iterator rev_hierarchy_wid_itr;
 
 	class GuiLib
 	{
 	private:
-		gui_uuid hotWidget;
-		gui_uuid activeWidget;
-
 		std::multimap<gui2::gui_uuid, std::shared_ptr<gui2::Widget>, cmp> widgets;
 
 		template <typename T>
@@ -554,8 +567,13 @@ namespace gui2 {
 		};
 
 	public:
-		std::pair<gui2::gui_uuid, gui2::Widget> renderHead;
-		gui2::WidgetContainer wid_container;
+		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::FrameWidget>>> frame_widgets;
+		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::TextLabelWidget>>> text_label_widgets;
+		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ImageLabelWidget>>> image_label_widgets;
+		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ListWidget>>> list_widgets;
+		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>> button_widgets;
+
+		std::pair<gui2::gui_uuid, std::shared_ptr<gui2::Widget>> renderHead;
 
 		GuiLib();
 		~GuiLib();
@@ -593,15 +611,6 @@ namespace gui2 {
 			sf::Texture& image,
 			gui2::IMG_PROPERTY sizeProp = gui2::FIXED_SIZE,
 			sf::Color color = sf::Color::White);
-
-		[[nodiscard]] gui_uuid returnHotWidget() const
-		{
-			return this->hotWidget;
-		}
-		[[nodiscard]] gui_uuid returnActiveWidget() const
-		{
-			return this->activeWidget;
-		}
 
 		void makeOwnership(gui2::gui_uuid owner_id, gui2::gui_uuid child_id);
 		void destroyWidget(gui2::gui_uuid widget_id);

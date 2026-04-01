@@ -6,7 +6,8 @@
 #include "TileMap.h"
 #include "BattleEntity.h"
 #include "TweenComp.h"
-#include "BattleUI.h"
+#include "GuiLib.h"
+#include "Queue.h"
 
 enum BattleInfo {
 	BATTLE_START,
@@ -27,50 +28,113 @@ enum TurnType {
 };
 
 
+
+class BattleUI
+{
+	friend class BattleState;
+private:
+	class OptionList
+	{
+	public:
+		std::unordered_map<std::string, gui::TextFrame> options;
+		bool disabled = false;
+
+		void update(const float& dt, const sf::Vector2f& mousePos)
+		{
+			if (!disabled)
+				for (auto itr : options)
+					itr.second.update(mousePos);
+		}
+		void render(gui::GuiRenderer& target)
+		{
+			if (!disabled)
+				for (auto itr : options)
+					itr.second.render(target);
+		}
+	};
+	sf::Font font;
+
+	std::map<std::string, sf::Texture> textures;
+	std::array<std::vector<Ability>, 2> player_abilities;
+
+	ActionQueue turn_independent_queue;
+	ActionQueue turn_dependent_queue;
+
+	gui::GuiManager gui_manager;
+	gui2::GuiLib guiLib;
+
+	sf::Vector2f mousePos;
+
+	void updateTurnDependentQueue(std::function<BattleEntity*(std::string name)> getBattleEntity);
+
+	void initResources();
+	void initGui();
+
+	void onEnemyTurnStart();
+	void onPlayerTurnStart();
+	void onTurn();
+
+public:
+	BattleUI();
+	~BattleUI();
+
+	void init(const std::array<std::vector<Ability>, 2> player_abilities);
+
+	void addAttackOption(std::string name);
+	void addItemOption(std::string name);
+	void addMagicOption(std::string name);
+
+	void update(const sf::Vector2f& mousePos, const float& dt, std::function<BattleEntity*(std::string name)> getBattleEntity);
+	void render(sf::RenderTarget& target);
+};
+
+
 class BattleState : public State {
 	friend class ActionQueue;
 private:
-	sf::Font font;
+	sf::Font                                          font;
 	//sf::Text cursorText;
-	PauseMenu* pmenu;
+	PauseMenu*                                        pmenu;
 
-	BattleUI ui;
-	gui::GuiManager gui_manager;
+	BattleUI                                          ui;
+	gui::GuiManager									  gui_manager;
+	gui2::GuiLib                                      guiLib;
 
-	std::unordered_map<std::string, std::shared_ptr<BattlePlayer>> players;
-	std::unordered_map<std::string, std::shared_ptr<BattleEntity>> enemies;
+	std::vector<std::pair<std::string, BattlePlayer>> players;
+	std::vector<std::pair<std::string, BattleEntity>> enemies;
 
-	ClockComp clock;
+	ClockComp                                         clock;
 
-	TurnInfo turn_status = TURN_UNSTARTED;
-	TurnType first_turn = TURN_UNDECIDED;
-	TurnType second_turn = TURN_UNDECIDED;
-	int turn_count = 0;
+	TurnInfo turn_status =                            TURN_UNSTARTED;
+	TurnType first_turn =                             TURN_UNDECIDED;
+	TurnType second_turn =                            TURN_UNDECIDED;
+	int turn_count =                                  0;
 
-	sf::View* stateView;
+	int selectedPlayer{};
 
-	std::unique_ptr<ActionQueue> turn_queue;
-	std::unique_ptr<ActionQueue> multi_turn_queue;
+	sf::View*                                         stateView;
 
-	//std::shared_ptr<TweenComp> tweenComp;
+	std::unique_ptr<ActionQueue>                      turn_queue;
+	std::unique_ptr<ActionQueue>                      multi_turn_queue;
+
 	std::vector<Ability> plr_1 = {
 		{ 1, "Single Shot", "Fires a single projectile of magic" },
 		{ 2, "Duo Shot", "Fires two projectiles of magic" },
 		{ 3, "Tri Shot", "Fires three projectiles of magic" },
+		{ 4, "Quad Shot", "Fires four projectiles of magic" },
+		{ 5, "Telekinesis", "Deon's Telekinesis but better" },
 	};
-
 	std::vector<Ability> plr_2 = {
 		{ 1, "Slash", "Fires an arc that damages armor" },
 		{ 2, "World Destroying Attack", "Destroys the direction entirely" },
 		{ 3, "Cocoon", "Spin the silky thread of chrysalism" },
 	};
-
 	std::array<std::vector<Ability>, 2> player_abilities = {
 		plr_1,
 		plr_2
 	};
 
-	[[nodiscard]] const TurnType getTurnType() const
+	const TurnType getTurnType() const
 	{
 		if (this->turn_count % 2 == 0)
 			return second_turn;
@@ -102,14 +166,26 @@ public:
 	BattleState(StateData* stateData, sf::Font& font);
 	virtual ~BattleState();
 
-	[[nodiscard]] std::shared_ptr<BattleEntity> getBattleEntity(std::string name)
+	BattleEntity* getBattleEntity(std::string name)
 	{ 
-		if (this->players.find(name) != this->players.end())
-			return this->players[name];
-		else if (this->enemies.find(name) != this->enemies.end())
-			return this->enemies[name];
-		else
-			return nullptr;
+		BattleEntity* chosen_entity = nullptr;
+
+		for (auto& entity : players)
+		{
+			if (entity.first == name)
+				chosen_entity = &entity.second;
+		}
+
+		if (chosen_entity == nullptr)
+		{
+			for (auto& entity : this->enemies)
+			{
+				if (entity.first == name)
+					chosen_entity = &entity.second;
+			}
+		}
+
+		return chosen_entity;
 	}
 
 	void updateInput(const float& dt);

@@ -7,8 +7,6 @@ enum PlayType {
 
 struct xorshiftr128plus_state {
 	uint64_t s[2]; // seeds
-
-
 };
 
 struct xorshiftr {
@@ -29,6 +27,7 @@ struct xorshiftr {
 
 namespace constants {
 	constexpr const double BASE_DAMAGE = 40.f;
+	constexpr const uint8_t NUM_PLAYERS = 2;
 };
 
 namespace stats

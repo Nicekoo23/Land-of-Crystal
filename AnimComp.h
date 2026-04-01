@@ -7,7 +7,7 @@ private:
 	public:
 		std::string animID;
 
-		sf::Sprite& sprite;
+		//sf::Sprite& sprite;
 		sf::Texture& textureSheet;
 
 		float fps;
@@ -28,7 +28,7 @@ private:
 		Animation(sf::Sprite& sprite, sf::Texture& textureSheet, 
 			float fps, 
 			int start_frames_x, int start_frames_y, int frames_x, int frames_y, int width, int height)
-			: sprite(sprite), textureSheet(textureSheet), 
+			: textureSheet(textureSheet), 
 			fps(fps), paused(false), done(false), 
 			width(width), height(height) 
 		{
@@ -36,8 +36,8 @@ private:
 			this->curRect = this->startRect;
 			this->endRect = sf::IntRect({ frames_x * width, frames_y * height }, { width, height });
 
-			this->sprite.setTexture(textureSheet, true);
-			this->sprite.setTextureRect(this->startRect);
+			//this->sprite.setTexture(textureSheet, true);
+			//this->sprite.setTextureRect(this->startRect);
 
 			clockComp = ClockComp();
 		}
@@ -48,20 +48,17 @@ private:
 
 			if (this->paused == true) { return this->done; }
 
-			//std::cout << (this->fps + increment) << "\n";
 			if (clockComp.getElapsedTimeSinceStamp() >= 1000.f / (this->fps + increment)) {
-				//this->timer = 0.f;
-
 				if (this->curRect != this->endRect) {
 					this->curRect.position.x += this->width;
 				}
 				else {
-					//std::cout << "Done" << "\n";
 					this->done = true;
 					this->curRect.position.x = this->startRect.position.x;
 				}
 
-				this->sprite.setTextureRect(this->curRect);
+				//std::cout << this->curRect.position.x << "\n";
+				//this->sprite.setTextureRect(this->curRect);
 				clockComp.takeTimeStamp();
 			}
 
@@ -127,8 +124,10 @@ private:
 	std::deque<std::shared_ptr<AnimQueueEntry>> animationQueue;
 
 public:
+	sf::IntRect curRect = sf::IntRect();
+
 	AnimComp(sf::Sprite& sprite, sf::Texture& textureSheet);
-	virtual ~AnimComp();
+	~AnimComp();
 
 	// Accessors
 	const bool isDone(const std::string key);

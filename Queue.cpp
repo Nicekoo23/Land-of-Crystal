@@ -23,7 +23,7 @@ DelayCommand::DelayCommand(bool haltQueue, std::string casterName, std::string t
 	this->delayAmount = delay_amount;
 }
 
-void DelayCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target)
+void DelayCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 {
 	if (this->execution_info == COMMAND_EXECUTE_UNSTARTED)
 	{
@@ -43,28 +43,28 @@ AnimationCommand::AnimationCommand(bool haltQueue, std::string casterName, std::
 	this->animName = animName;
 }
 
-void AnimationCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target)
+void AnimationCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 {
 	//std::cout << "EXECUTION INFO : " << this->execution_info << "\n";
 	//std::cout << "ANIM ID : " << this->animQueueId << "\n";
 
 	if (this->execution_info == COMMAND_EXECUTE_UNSTARTED)
 	{
-		caster->animComp->clearQueue();
+		caster->animComp.clearQueue();
 
-		std::cout << "ADDING" << "\n";
-		this->animQueueId = caster->animComp->addToQueue(this->animName, true, PLAY_ONCE);
-
+		//std::cout << "ADDING" << "\n";
+		this->animQueueId = caster->animComp.addToQueue(this->animName, true, PLAY_ONCE);
+		//std::cout << "ANIM_ID = " << animQueueId << "\n";
 		this->execution_info = COMMAND_EXECUTE_STARTED;
 	}
 
-	//std::cout << caster->animComp->isDone(this->animQueueId) << " : DONE STATUS" << "\n";
+	//std::cout << caster->animComp.isDone(this->animQueueId) << " : DONE STATUS" << "\n";
 
 	// If command is meant to halt/delay the queue until it finishes, it checks if the animation has finished playing before ending execution
 	// else it finishes execution without waiting for animation to finish playing
 	if (this->haltQueue == true)
 	{
-		if (caster->animComp->isDone(this->animQueueId) == true)
+		if (caster->animComp.isDone(this->animQueueId) == true)
 		{
 			std::cout << "DONE!!\n";
 			this->execution_info = COMMAND_EXECUTE_FINISHED;
@@ -76,7 +76,8 @@ void AnimationCommand::startExecution(std::shared_ptr<BattleEntity> caster, std:
 	}
 }
 
-ShakeCommand::ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f shake_intensity, ShakeDirection dir, float time) : ActionCommand(haltQueue, casterName, targetName)
+ShakeCommand::ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f shake_intensity, ShakeDirection dir, float time)
+	: ActionCommand(haltQueue, casterName, targetName)
 {
 	this->twnQueueId = 0;
 	this->shake_intensity = shake_intensity;
@@ -84,7 +85,7 @@ ShakeCommand::ShakeCommand(bool haltQueue, std::string casterName, std::string t
 	this->dir = dir;
 }
 
-void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target)
+void ShakeCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 {
 	if (this->execution_info == COMMAND_EXECUTE_UNSTARTED)
 	{
@@ -92,7 +93,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 		sf::Vector2f pos1 = pos + shake_intensity;
 		sf::Vector2f pos2 = pos - shake_intensity;
 
-		target->twnComp->clearQueue();
+		target->twnComp.clearQueue();
 
 		std::cout << "TWN ADDING" << "\n";
 
@@ -101,7 +102,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 
 		if (dir == SHAKE_RIGHT)
 		{
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262244,
 				3,
@@ -114,7 +115,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262264,
 				1,
@@ -127,7 +128,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262264,
 				1,
@@ -142,7 +143,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 		}
 		else if (dir == SHAKE_LEFT)
 		{
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262244,
 				3,
@@ -155,7 +156,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262264,
 				1,
@@ -168,7 +169,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp->createTransformBatch(
+			this->twnQueueId = target->twnComp.createTransformBatch(
 				func,
 				234325262264,
 				1,
@@ -189,7 +190,7 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 
 	if (this->haltQueue == true)
 	{
-		if (target->twnComp->isBatchPlayed(234325262264))
+		if (target->twnComp.isBatchPlayed(234325262264))
 		{
 			std::cout << "TWN DONE!!\n";
 			//std::cout << target->getPosition().x << " POS_AFTER\n";
@@ -203,12 +204,17 @@ void ShakeCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::sha
 
 }
 
+void ShakeCommand::onRemove(BattleEntity* caster, BattleEntity* target)
+{
+	target->twnComp.skipToEndAndFinish();
+}
+
 AttackCommand::AttackCommand(bool haltQueue, std::string casterName, std::string targetName, float rawDamage) : ActionCommand(haltQueue, casterName, targetName)
 {
 	this->damage = rawDamage;
 }
 
-void AttackCommand::startExecution(std::shared_ptr<BattleEntity> caster, std::shared_ptr<BattleEntity> target)
+void AttackCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 {
 	this->execution_info = COMMAND_EXECUTE_STARTED;
 
@@ -234,7 +240,7 @@ void ActionQueue::pushIntoQueue(std::shared_ptr<ActionCommand> command)
 	this->commands.push_back(command);
 }
 
-void ActionQueue::executeQueue(std::function<std::shared_ptr<BattleEntity>(std::string name)> getBattleEntity)
+void ActionQueue::executeQueue(std::function<BattleEntity*(std::string name)> getBattleEntity)
 {
 	//std::cout << "EMPTY : " << this->commands.size() << "\n";
 
@@ -257,7 +263,7 @@ void ActionQueue::executeQueue(std::function<std::shared_ptr<BattleEntity>(std::
 	if (this->commands.front()->getExecutionInfo() == COMMAND_EXECUTE_UNSTARTED)
 	{
 		// Command not executed, execute command
-
+		// check for existence
 		if (getBattleEntity(this->commands.front()->getCasterName()) != nullptr &&
 			getBattleEntity(this->commands.front()->getTargetName()) != nullptr)
 		{
@@ -271,7 +277,7 @@ void ActionQueue::executeQueue(std::function<std::shared_ptr<BattleEntity>(std::
 		{
 			// either caster or target doesn't exist, remove this command
 
-			std::cout << "something does't exist" << "\n";
+			std::cout << "Caster or Target, or both, doesn't exist\n";
 
 			this->commands.front().reset();
 			this->commands.pop_front();

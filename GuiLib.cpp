@@ -74,8 +74,6 @@ gui2::FrameWidget::FrameWidget(
 	//this->fabricateId();
 	this->mapFunctionToString();
 
-	this->tweenComp = twn::TweenComp();
-
 	//this->name = name;
 }
 
@@ -185,18 +183,6 @@ void gui2::FrameWidget::render(sf::RenderTarget& target)
 
 		gui2::Widget::render(target);
 	}
-
-	/*
-	target.addToRender(this->z_index, &frameTopLeft);
-	target.addToRender(this->z_index, &frameTopRight);
-	target.addToRender(this->z_index, &frameBottomLeft);
-	target.addToRender(this->z_index, &frameBottomRight);
-	target.addToRender(this->z_index, &frameCenter);
-	target.addToRender(this->z_index, &frameTop);
-	target.addToRender(this->z_index, &frameBottom);
-	target.addToRender(this->z_index, &frameCenterLeft);
-	target.addToRender(this->z_index, &frameCenterRight);
-	*/
 }
 
 
@@ -232,7 +218,7 @@ void gui2::TextLabelWidget::recalculateText()
 			else if (this->alignmentX == gui2::UI_ALIGNMENT::CENTER_ALIGNMENT)
 				paddingX = (this->size.x - boundX) / 2;
 
-			this->text_parts.push_back(gui2::TEXT_LINE( constructed_str, {(int)this->position.x + paddingX, (int)this->position.y + static_cast<int>(extentY)} ));
+			this->text_parts.emplace_back(gui2::TEXT_LINE( constructed_str, {(int)this->position.x + paddingX, (int)this->position.y + static_cast<int>(extentY)} ));
 
 			//std::cout << "----" << constructed_str << "----\n";
 		};
@@ -316,12 +302,8 @@ gui2::TextLabelWidget::TextLabelWidget(
 	this->baseString = text;
 
 	this->text.setPosition(this->position);
-	//this->text.set
 	this->mapFunctionToString();
-
-	this->tweenComp = twn::TweenComp();
 	this->recalculateText();
-	//this->name = name;
 }
 
 gui2::TextLabelWidget::~TextLabelWidget()
@@ -466,13 +448,7 @@ gui2::ButtonWidget::ButtonWidget(
 	this->shape.setOutlineThickness(1.f);
 	this->shape.setOutlineColor(this->colors["OUTLINE_IDLE_COLOR"]);
 
-	//this->t1.loadFromFile("Resources/Images/Sprites/play_button_idle.png");
-	//this->t2.loadFromFile("Resources/Images/Sprites/play_button_hover.png");
-
-	//this->shape.setTexture(&t1);
 	this->mapFunctionToString();
-
-	this->tweenComp = twn::TweenComp();
 }
 
 void gui2::ButtonWidget::onPress()
@@ -487,11 +463,18 @@ void gui2::ButtonWidget::onRelease()
 	this->buttonState = gui2::BTN_IDLE;
 }
 
-void gui2::ButtonWidget::onHover()
+void gui2::ButtonWidget::onHoverStart()
 {
 	this->buttonState = gui2::BTN_HOVER;
-	if (this->eventCallbacks.onHover)
-		this->eventCallbacks.onHover();
+	if (this->eventCallbacks.onHoverStart)
+		this->eventCallbacks.onHoverStart();
+}
+
+void gui2::ButtonWidget::onHoverEnd()
+{
+	this->buttonState = gui2::BTN_IDLE;
+	if (this->eventCallbacks.onHoverEnd)
+		this->eventCallbacks.onHoverEnd();
 }
 
 void gui2::ButtonWidget::update(const sf::Vector2f& mousePos)
@@ -530,8 +513,6 @@ gui2::ListWidget::ListWidget(
 	this->shape.setSize({ width, height });
 
 	this->mapFunctionToString();
-
-	this->tweenComp = twn::TweenComp();
 }
 
 gui2::ListWidget::~ListWidget()
@@ -539,22 +520,33 @@ gui2::ListWidget::~ListWidget()
 	child_widgets.clear();
 }
 
+void gui2::ListWidget::recalculate()
+{
+	int i = 0;
+
+	for (auto& child : this->child_widgets)
+	{
+		int num_cols = i / rows;
+		int num_rows = i - rows * num_cols;
+
+		sf::Vector2f pos = {
+			position.x + padding.x + (objSize.x + padding.x) * num_rows,
+			position.y + padding.y + (objSize.y + padding.y) * num_cols
+		};
+
+		child.second.lock()->reposition(pos.x, pos.y);
+
+		++i;
+	}
+}
+
 void gui2::ListWidget::addChild(
 	gui2::gui_uuid child_uuid, std::shared_ptr<gui2::Widget> child_widget)
 {
-	int num_elements = child_widgets.size();
-	int num_cols = num_elements / rows;
-	int num_rows = num_elements - rows * num_cols;
-
-	sf::Vector2f pos = {
-		position.x + padding.x + (objSize.x + padding.x) * num_rows,
-		position.y + padding.y + (objSize.y + padding.y) * num_cols
-	};
-
-	child_widget->reposition(pos.x, pos.y);
 	child_widget->resize(objSize.x, objSize.y);
-
 	this->child_widgets.insert({ child_uuid, child_widget });
+
+	this->recalculate();
 }
 
 /*gui::GenericUIList::GenericUIList(
@@ -600,6 +592,12 @@ void gui2::ListWidget::render(sf::RenderTarget& target)
 	}
 }
 
+void gui2::ListWidget::removeChild(gui2::gui_uuid child_id)
+{
+	gui2::Widget::removeChild(child_id);
+	this->recalculate();
+}
+
 
 
 
@@ -620,7 +618,7 @@ gui2::GuiLib::GuiLib()
 		0
 	};
 
-	this->renderHead = { newUUID, gui2::Widget() };
+	this->renderHead = { newUUID, std::make_shared<gui2::Widget>( gui2::Widget()) };
 }
 
 gui2::GuiLib::~GuiLib()
@@ -647,10 +645,10 @@ void gui2::GuiLib::createFrame(
 		)
 	);
 
-	this->renderHead.second.addChild(newUUID, newFrame);
-	newFrame->addOwner(this->renderHead.first, std::make_shared<gui2::Widget>(this->renderHead.second));
+	this->renderHead.second->addChild(newUUID, newFrame);
+	newFrame->addOwner(this->renderHead.first, this->renderHead.second);
 
-	this->wid_container.frame_widgets[frameName] = std::make_pair(newUUID, newFrame);
+	this->frame_widgets[frameName] = std::make_pair(newUUID, newFrame);
 	this->widgets.insert({ newUUID, newFrame });
 }
 
@@ -674,10 +672,10 @@ void gui2::GuiLib::createTextLabel(
 		)
 	);
 
-	this->renderHead.second.addChild(newUUID, newTextLabel);
-	newTextLabel->addOwner(this->renderHead.first, std::make_shared<gui2::Widget>(this->renderHead.second));
+	this->renderHead.second->addChild(newUUID, newTextLabel);
+	newTextLabel->addOwner(this->renderHead.first, this->renderHead.second);
 
-	this->wid_container.text_label_widgets[frameName] = std::make_pair(newUUID, newTextLabel);
+	this->text_label_widgets[frameName] = std::make_pair(newUUID, newTextLabel);
 	this->widgets.insert({ newUUID, newTextLabel });
 }
 
@@ -698,10 +696,10 @@ void gui2::GuiLib::createButton(
 		)
 	);
 
-	this->renderHead.second.addChild(newUUID, newButton);
-	newButton->addOwner(this->renderHead.first, std::make_shared<gui2::Widget>(this->renderHead.second));
+	this->renderHead.second->addChild(newUUID, newButton);
+	newButton->addOwner(this->renderHead.first, this->renderHead.second);
 
-	this->wid_container.button_widgets[buttonName] = std::make_pair(newUUID, newButton);
+	this->button_widgets[buttonName] = std::make_pair(newUUID, newButton);
 	this->widgets.insert({ newUUID, newButton });
 }
 
@@ -726,10 +724,10 @@ void gui2::GuiLib::createList(
 		)
 	);
 
-	this->renderHead.second.addChild(newUUID, newList);
-	newList->addOwner(this->renderHead.first, std::make_shared<gui2::Widget>(this->renderHead.second));
+	this->renderHead.second->addChild(newUUID, newList);
+	newList->addOwner(this->renderHead.first, this->renderHead.second);
 
-	this->wid_container.list_widgets[listName] = std::make_pair(newUUID, newList);
+	this->list_widgets[listName] = std::make_pair(newUUID, newList);
 	this->widgets.insert({ newUUID, newList });
 }
 
@@ -754,10 +752,10 @@ void gui2::GuiLib::createImageLabel(
 		)
 	);
 
-	this->renderHead.second.addChild(newUUID, newImageLabel);
-	newImageLabel->addOwner(this->renderHead.first, std::make_shared<gui2::Widget>(this->renderHead.second));
+	this->renderHead.second->addChild(newUUID, newImageLabel);
+	newImageLabel->addOwner(this->renderHead.first, this->renderHead.second);
 
-	this->wid_container.image_label_widgets[labelName] = std::make_pair(newUUID, newImageLabel);
+	this->image_label_widgets[labelName] = std::make_pair(newUUID, newImageLabel);
 	this->widgets.insert({ newUUID, newImageLabel });
 }
 
@@ -784,25 +782,18 @@ void gui2::GuiLib::makeOwnership(gui2::gui_uuid owner_id, gui2::gui_uuid child_i
 
 	if (owner != nullptr && child != nullptr)
 	{
+		auto preOwner = child->owner_widget.second;
+
 		owner->addChild(child_id, child);
 		child->addOwner(owner_id, owner);
 
-		for (auto render_itr = this->renderHead.second.child_widgets.begin(); render_itr != this->renderHead.second.child_widgets.end();)
-		{
-			if (render_itr->first.self_id == child_id.self_id)
-			{
-				render_itr = this->renderHead.second.child_widgets.erase(render_itr);
-				break;
-			}
-			else
-			{
-				++render_itr;
-			}
-		}
+		if (!preOwner.expired() && preOwner.lock() != nullptr && child->owner_widget.first.self_id != 0)
+			preOwner.lock()->removeChild(child_id);
 	}
 	else
 	{
 		// ERROR
+		std::cout << "ERROR - OWNER OR CHILD WAS NULL. OWNER_ID = " << owner_id.self_id << " ||| " << "CHILD_ID = " << child_id.self_id << "\n";
 	}
 }
 
@@ -848,56 +839,68 @@ void gui2::GuiLib::destroyWidget(gui2::gui_uuid widget_id)
 	// check through every container in widget container to find entries marked for deletion, and delete them.
 
 	// button widgets
-	destroyMarkedWidgets<gui2::ButtonWidget>(this->wid_container.button_widgets);
+	destroyMarkedWidgets<gui2::ButtonWidget>(this->button_widgets);
 
 	// frame widgets
-	destroyMarkedWidgets<gui2::FrameWidget>(this->wid_container.frame_widgets);
+	destroyMarkedWidgets<gui2::FrameWidget>(this->frame_widgets);
 
 	// text label widgets
-	destroyMarkedWidgets<gui2::TextLabelWidget>(this->wid_container.text_label_widgets);
+	destroyMarkedWidgets<gui2::TextLabelWidget>(this->text_label_widgets);
 
 	// image label widgets
-	destroyMarkedWidgets<gui2::ImageLabelWidget>(this->wid_container.image_label_widgets);
+	destroyMarkedWidgets<gui2::ImageLabelWidget>(this->image_label_widgets);
 
 	// list widgets
-	destroyMarkedWidgets<gui2::ListWidget>(this->wid_container.list_widgets);
+	destroyMarkedWidgets<gui2::ListWidget>(this->list_widgets);
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
 void gui2::GuiLib::update(const sf::Vector2f& mousePos)
 {
-	gui2::gui_uuid btn_id = this->findHighestButton(mousePos, std::make_shared<gui2::Widget>(this->renderHead.second));
+	auto btnResult = InputManager::returnMouseButtonAction(sf::Mouse::Button::Left);
+
+	gui2::gui_uuid btn_id = this->findHighestButton(mousePos, this->renderHead.second);
 
 	if (btn_id.self_id != 0)
 	{
 		rev_btn_itr itr;
 
-		for (itr = this->wid_container.button_widgets.rbegin(); itr != this->wid_container.button_widgets.rend(); itr++)
+		for (itr = this->button_widgets.rbegin(); itr != this->button_widgets.rend(); itr++)
 		{
 			if (itr->second.first.self_id == btn_id.self_id)
 			{
-				if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_PRESSED) {
+				if (btnResult == INPUT_PRESSED) {
 					itr->second.second->onPress();
 				}
-				else if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_RELEASED) {
+				else if (btnResult == INPUT_RELEASED) {
 					if (itr->second.second->buttonState == BTN_ACTIVE)
 						itr->second.second->onRelease();
 				}
 
-				itr->second.second->onHover();
+				itr->second.second->onHoverStart();
 				break;
 			}
 		}
 	}
 
-	if (InputManager::returnMouseButtonAction(sf::Mouse::Button::Left) == INPUT_RELEASED) {
-		rev_btn_itr itr;
+	rev_btn_itr itr;
 
-		for (itr = this->wid_container.button_widgets.rbegin(); itr != this->wid_container.button_widgets.rend(); itr++)
+	for (itr = this->button_widgets.rbegin(); itr != this->button_widgets.rend(); itr++)
+	{
+		if (btnResult == INPUT_RELEASED)
 		{
 			if (itr->second.second->buttonState == BTN_ACTIVE)
+			{
 				itr->second.second->onRelease();
+			}
+		}
+		else if (btnResult == INPUT_UNUSED)
+		{
+			if (itr->second.second->buttonState == BTN_HOVER && !itr->second.second->isWithinBounds(mousePos))
+			{
+				itr->second.second->onHoverEnd();
+			}
 		}
 	}
 
@@ -909,7 +912,7 @@ void gui2::GuiLib::update(const sf::Vector2f& mousePos)
 
 void gui2::GuiLib::render(sf::RenderTarget& target)
 {
-	this->renderHead.second.render(target);
+	this->renderHead.second->render(target);
 }
 
 

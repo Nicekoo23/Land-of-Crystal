@@ -11,7 +11,7 @@ private:
 public:
 	HitboxComp(sf::Sprite& sprite, float offset_x, float offset_y, float width, float height);
 	HitboxComp(float xpos, float ypos, float width, float height);
-	virtual ~HitboxComp();
+	~HitboxComp();
 
 	//funcs
 	bool checkIntersect(const sf::FloatRect& frect);
