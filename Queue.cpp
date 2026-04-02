@@ -62,16 +62,9 @@ void AnimationCommand::startExecution(BattleEntity* caster, BattleEntity* target
 
 	// If command is meant to halt/delay the queue until it finishes, it checks if the animation has finished playing before ending execution
 	// else it finishes execution without waiting for animation to finish playing
-	if (this->haltQueue == true)
+	if (caster->animComp.isDone(this->animQueueId) == true)
 	{
-		if (caster->animComp.isDone(this->animQueueId) == true)
-		{
-			std::cout << "DONE!!\n";
-			this->execution_info = COMMAND_EXECUTE_FINISHED;
-		}
-	}
-	else
-	{
+		std::cout << "DONE!!\n";
 		this->execution_info = COMMAND_EXECUTE_FINISHED;
 	}
 }
@@ -188,25 +181,56 @@ void ShakeCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 		this->execution_info = COMMAND_EXECUTE_STARTED;
 	}
 
-	if (this->haltQueue == true)
+	if (target->twnComp.isBatchPlayed(234325262264))
 	{
-		if (target->twnComp.isBatchPlayed(234325262264))
-		{
-			std::cout << "TWN DONE!!\n";
-			//std::cout << target->getPosition().x << " POS_AFTER\n";
-			this->execution_info = COMMAND_EXECUTE_FINISHED;
-		}
-	}
-	else
-	{
+		std::cout << "TWN DONE!!\n";
+		//std::cout << target->getPosition().x << " POS_AFTER\n";
 		this->execution_info = COMMAND_EXECUTE_FINISHED;
 	}
-
 }
 
 void ShakeCommand::onRemove(BattleEntity* caster, BattleEntity* target)
 {
 	target->twnComp.skipToEndAndFinish();
+}
+
+DamageDisplayCommand::DamageDisplayCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Font& font, float damage)
+	: ActionCommand(haltQueue, casterName, targetName), font(font)
+{
+	this->damage = damage;
+	this->labelName = "Damage" + std::to_string(Randomizer::getRandomNumber());
+}
+
+void DamageDisplayCommand::startExecution(BattleEntity* caster, BattleEntity* target)
+{
+	if (this->execution_info == COMMAND_EXECUTE_UNSTARTED)
+	{
+		auto pos = target->getPosition();
+		uint16_t x_offset = pos.x + Randomizer::getRandomNumber() % 100;
+		uint16_t y_offset = pos.y + Randomizer::getRandomNumber() % 100;
+
+		clcCmp.takeTimeStamp();
+		gui2::GuiLib::createTextLabel(
+			this->labelName,
+			{ static_cast<float>(x_offset), static_cast<float>(y_offset) },
+			3,
+			{ 100.f, 20.f },
+			22,
+			this->font,
+			"-" + std::to_string(static_cast<int64_t>(this->damage)) + " HP"
+		);
+
+		gui2::GuiLib::text_label_widgets[this->labelName].second->setTextColor("TEXT_COLOR", sf::Color::Red);
+		this->execution_info = COMMAND_EXECUTE_STARTED;
+	}
+
+	if (clcCmp.getElapsedTimeSinceStamp() >= 500.f)
+	{
+		gui2::GuiLib::destroyWidget(
+			gui2::GuiLib::text_label_widgets[this->labelName].first
+		);
+		this->execution_info = COMMAND_EXECUTE_FINISHED;
+	}
 }
 
 AttackCommand::AttackCommand(bool haltQueue, std::string casterName, std::string targetName, float rawDamage) : ActionCommand(haltQueue, casterName, targetName)
@@ -248,7 +272,6 @@ void ActionQueue::executeQueue(std::function<BattleEntity*(std::string name)> ge
 	if (this->commands.empty() == true)
 	{
 		this->queueInfo = QUEUE_EXECUTION_FINISHED;
-
 		// nothing to execute
 		return;
 	}
@@ -257,53 +280,64 @@ void ActionQueue::executeQueue(std::function<BattleEntity*(std::string name)> ge
 		this->queueInfo = QUEUE_EXECUTION_STARTED;
 	}
 
-	//std::cout << "EXECUTION INFO : " << this->commands.front()->getExecutionInfo() << "\n";
-
-	// Check status of Command
-	if (this->commands.front()->getExecutionInfo() == COMMAND_EXECUTE_UNSTARTED)
+	for (auto itr = this->commands.begin(); itr != this->commands.end();)
 	{
-		// Command not executed, execute command
-		// check for existence
-		if (getBattleEntity(this->commands.front()->getCasterName()) != nullptr &&
-			getBattleEntity(this->commands.front()->getTargetName()) != nullptr)
+		bool toDestroy = false;
+
+		// Check status of Command
+		if (itr->get()->getExecutionInfo() == COMMAND_EXECUTE_UNSTARTED)
 		{
-			// caster and target exist, start execution of command
-			this->commands.front()->startExecution(
-				getBattleEntity(this->commands.front()->getCasterName()),
-				getBattleEntity(this->commands.front()->getTargetName())
+			// Command not executed, execute command
+			// check for existence
+			if (getBattleEntity(itr->get()->getCasterName()) != nullptr &&
+				getBattleEntity(itr->get()->getTargetName()) != nullptr)
+			{
+				// caster and target exist, start execution of command
+				itr->get()->startExecution(
+					getBattleEntity(itr->get()->getCasterName()),
+					getBattleEntity(itr->get()->getTargetName())
+				);
+			}
+			else
+			{
+				// either caster or target doesn't exist, remove this command
+				std::cout << "Caster or Target, or both, doesn't exist\n";
+				toDestroy = true;
+			}
+		}
+		else if (itr->get()->getExecutionInfo() == COMMAND_EXECUTE_STARTED)
+		{
+			// execution has started, call run method 
+			itr->get()->startExecution(
+				getBattleEntity(itr->get()->getCasterName()),
+				getBattleEntity(itr->get()->getTargetName())
 			);
+		}
+		else if (itr->get()->getExecutionInfo() == COMMAND_EXECUTE_FINISHED)
+		{
+			toDestroy = true;
+		}
+
+		if (toDestroy)
+		{
+			// marked for destruction, destroy the command
+			itr->reset();
+			itr = this->commands.erase(itr);
 		}
 		else
 		{
-			// either caster or target doesn't exist, remove this command
-
-			std::cout << "Caster or Target, or both, doesn't exist\n";
-
-			this->commands.front().reset();
-			this->commands.pop_front();
+			// Check if command halts queue or not, if it does not then move on to the next command, else break the loop
+			if (!itr->get()->haltQueue)
+				++itr;
+			else
+				break;
 		}
-	}
-	else if (this->commands.front()->getExecutionInfo() == COMMAND_EXECUTE_STARTED)
-	{
-		// execution has started, call run method 
-		this->commands.front()->startExecution(
-			getBattleEntity(this->commands.front()->getCasterName()),
-			getBattleEntity(this->commands.front()->getTargetName())
-		);
-	}
-
-	if (this->commands.front()->getExecutionInfo() == COMMAND_EXECUTE_FINISHED)
-	{
-		//std::cout << "FINISHED" << "\n";
-		// Command has finished execution, remove command and proceed to next command
-		this->commands.front().reset();
-		this->commands.pop_front();
 	}
 
 	// check if queue is empty, if empty, Queue Execution has finished
 	if (this->commands.empty() == true)
 	{
-		std::cout << "execution ends" << "\n";
+		std::cout << "execution ends\n";
 		this->queueInfo = QUEUE_EXECUTION_FINISHED;
 	}
 }

@@ -49,6 +49,7 @@
 #include "Utility.h"
 #include "RNGComp.h"
 #include "ResourceRegistry.h"
+#include "GuiLib.h"
 
 #define QUIET_NAN std::numeric_limits<double>::quiet_NaN()
 #define V2F_NAN sf::Vector2f(QUIET_NAN, QUIET_NAN)

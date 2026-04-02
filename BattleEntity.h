@@ -73,14 +73,25 @@ struct Ability
 	uint32_t id = 0;
 	std::string name = "PLACEHOLDER";
 	std::string desc = "LOREM IPSUM DOLOR SIT AMON";
+
+	//std::function<void()> ability_func;
+};
+
+class AbilityRegistry
+{
+private:
+
+public:
+
 };
 
 
 class BattlePlayer : public BattleEntity
 {
 private:
+protected:
 public:
-	//std::vector<Ability> abilities;
+	bool abilityChosen = false;
 
 	BattlePlayer(sf::Vector2f position, ModifierComponent modifier, const sf::Texture& battleTextureAtlas, sf::Vector2f spriteExtent, std::shared_ptr<Player> player);
 	~BattlePlayer();

@@ -42,7 +42,7 @@ const bool AnimComp::isDone(const uint64_t internal_anim_id)
 		}
 	}
 
-	std::cout << "The literal animation vanished" << "\n";
+	std::cout << "The literal animation vanished\n";
 	// the animation we're searching for doesn't exist, automatically return true
 	return true;
 }

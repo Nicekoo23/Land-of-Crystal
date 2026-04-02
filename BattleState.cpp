@@ -168,7 +168,7 @@ void BattleUI::onPlayerTurnStart()
 	gui_manager.imageButtons["ATTACK_BUTTON"]->disabled = false;
 }
 
-void BattleUI::init(const std::array<std::vector<Ability>, 2> player_abilities)
+void BattleUI::init(const std::array<std::vector<Ability>, MAX_PLAYERS> player_abilities)
 {
 	this->player_abilities = player_abilities;
 	this->mousePos = { 0.f, 0.f };
@@ -205,13 +205,13 @@ void BattleUI::update(const sf::Vector2f& mousePos, const float& dt, std::functi
 	this->mousePos = mousePos;
 	turn_independent_queue.executeQueue(getBattleEntity);
 	gui_manager.update(mousePos, dt);
-	guiLib.update(mousePos);
+	gui2::GuiLib::update(mousePos);
 }
 
 void BattleUI::render(sf::RenderTarget& target)
 {
 	gui_manager.render(target);
-	guiLib.render(target);
+	gui2::GuiLib::render(target);
 }
 
 
@@ -278,7 +278,7 @@ void BattleState::initGui()
 {
 	ui.init(this->player_abilities);
 
-	guiLib.createList(
+	gui2::GuiLib::createList(
 		"TestList",
 		{ 100, 800 },
 		20,
@@ -287,7 +287,7 @@ void BattleState::initGui()
 		100.f, 100.f
 	);
 
-	guiLib.createFrame(
+	gui2::GuiLib::createFrame(
 		"TestListBase",
 		{ 100, 800 },
 		2,
@@ -296,9 +296,9 @@ void BattleState::initGui()
 		*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
 	);
 
-	guiLib.makeOwnership(
-		guiLib.frame_widgets["TestListBase"].first,
-		guiLib.list_widgets["TestList"].first
+	gui2::GuiLib::makeOwnership(
+		gui2::GuiLib::frame_widgets["TestListBase"].first,
+		gui2::GuiLib::list_widgets["TestList"].first
 	);
 
 	int  c = 0;
@@ -314,7 +314,7 @@ void BattleState::initGui()
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// OPTION
 
-			guiLib.createFrame(
+			gui2::GuiLib::createFrame(
 				ability_id,
 				{ 0.f, 0.f },
 				4,
@@ -323,7 +323,7 @@ void BattleState::initGui()
 				*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
 			);
 
-			guiLib.createTextLabel(
+			gui2::GuiLib::createTextLabel(
 				ability_id + "_option_label",
 				{ 0.f, 0.f },
 				5,
@@ -333,35 +333,35 @@ void BattleState::initGui()
 				option.name
 			);
 
-			guiLib.createButton(
+			gui2::GuiLib::createButton(
 				ability_id + "_option_button",
 				{ 0.f, 0.f },
 				6,
 				{ 100.f, 100.f }
 			);
 
-			guiLib.text_label_widgets[ability_id + "_option_label"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
+			gui2::GuiLib::text_label_widgets[ability_id + "_option_label"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
 
-			guiLib.makeOwnership(
-				guiLib.frame_widgets[ability_id].first,
-				guiLib.text_label_widgets[ability_id + "_option_label"].first
+			gui2::GuiLib::makeOwnership(
+				gui2::GuiLib::frame_widgets[ability_id].first,
+				gui2::GuiLib::text_label_widgets[ability_id + "_option_label"].first
 			);
 
-			guiLib.makeOwnership(
-				guiLib.frame_widgets[ability_id].first,
-				guiLib.button_widgets[ability_id + "_option_button"].first
+			gui2::GuiLib::makeOwnership(
+				gui2::GuiLib::frame_widgets[ability_id].first,
+				gui2::GuiLib::button_widgets[ability_id + "_option_button"].first
 			);
 
-			guiLib.makeOwnership(
-				guiLib.list_widgets["TestList"].first,
-				guiLib.frame_widgets[ability_id].first
+			gui2::GuiLib::makeOwnership(
+				gui2::GuiLib::list_widgets["TestList"].first,
+				gui2::GuiLib::frame_widgets[ability_id].first
 			);
 
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// INFO BOX
 
-			guiLib.createFrame(
+			gui2::GuiLib::createFrame(
 				ability_id + "_InfoFrame",
 				{ 120, 490 },
 				7,
@@ -370,7 +370,7 @@ void BattleState::initGui()
 				*ResourceRegistry::getTextureAtlas("MENU_TILE_MAP")
 			);
 
-			guiLib.createTextLabel(
+			gui2::GuiLib::createTextLabel(
 				ability_id + "_InfoLabel",
 				{ 120, 490 },
 				8,
@@ -380,23 +380,23 @@ void BattleState::initGui()
 				option.desc
 			);
 
-			guiLib.text_label_widgets[ability_id + "_InfoLabel"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
+			gui2::GuiLib::text_label_widgets[ability_id + "_InfoLabel"].second->setAlignment(gui2::CENTER_ALIGNMENT, gui2::CENTER_ALIGNMENT);
 
-			guiLib.makeOwnership(
-				guiLib.frame_widgets[ability_id + "_InfoFrame"].first,
-				guiLib.text_label_widgets[ability_id + "_InfoLabel"].first
+			gui2::GuiLib::makeOwnership(
+				gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].first,
+				gui2::GuiLib::text_label_widgets[ability_id + "_InfoLabel"].first
 			);
 
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// SET DISABLED
 
-			this->guiLib.frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
-			this->guiLib.frame_widgets[ability_id].second->disabled = true;
+			gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
+			gui2::GuiLib::frame_widgets[ability_id].second->disabled = true;
 
-			guiLib.makeOwnership(
-				guiLib.frame_widgets["TestListBase"].first,
-				this->guiLib.frame_widgets[ability_id].first
+			gui2::GuiLib::makeOwnership(
+				gui2::GuiLib::frame_widgets["TestListBase"].first,
+				gui2::GuiLib::frame_widgets[ability_id].first
 			);
 
 			/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -405,26 +405,86 @@ void BattleState::initGui()
 
 			auto hover_func = [ability_id, this]()
 				{
-					this->guiLib.frame_widgets[ability_id + "_InfoFrame"].second->disabled = false;
-					this->guiLib.frame_widgets[ability_id + "_InfoFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = false;
+					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
 				};
 
 			auto hover_end_func = [ability_id, this]()
 				{
-					this->guiLib.frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
+					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
 				};
 
-			this->guiLib.button_widgets[ability_id + "_option_button"].second->subscribeToHoverStartEvent(hover_func);
-			this->guiLib.button_widgets[ability_id + "_option_button"].second->subscribeToHoverEndEvent(hover_end_func);
+			gui2::GuiLib::button_widgets[ability_id + "_option_button"].second->subscribeToHoverStartEvent(hover_func);
+			gui2::GuiLib::button_widgets[ability_id + "_option_button"].second->subscribeToHoverEndEvent(hover_end_func);
+
+			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+			auto press_func = [c, ability_id, this]()
+				{
+					std::cout << "PRESSED\n";
+
+					this->players.at(c).second.abilityChosen = true;
+					this->incrementPlayerSelection();
+
+					uint16_t rand_multiplier = Randomizer::getRandomNumber() % 100;
+					auto damage = 40.f * (rand_multiplier / 10.f);
+
+					std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
+						new AnimationCommand(
+							true,
+							this->players.at(c).first,
+							"Amon",
+							"THE_ONE_ATTACK"
+						)
+					);
+
+					std::shared_ptr<AttackCommand> attack = std::shared_ptr<AttackCommand>(
+						new AttackCommand(
+							false,
+							this->players.at(c).first,
+							"Amon",
+							damage
+						)
+					);
+
+					std::shared_ptr<ShakeCommand> shake = std::shared_ptr<ShakeCommand>(
+						new ShakeCommand(
+							false,
+							this->players.at(c).first,
+							"Amon",
+							{ 15.f, 0.f },
+							SHAKE_RIGHT,
+							40.f
+						)
+					);
+
+					std::shared_ptr<DamageDisplayCommand> dmg_disp = std::shared_ptr<DamageDisplayCommand>(
+						new DamageDisplayCommand(
+							false,
+							this->players.at(c).first,
+							"Amon",
+							this->font,
+							damage
+						)
+					);
+
+					ui.turn_dependent_queue.pushIntoQueue(command);
+					ui.turn_dependent_queue.pushIntoQueue(attack);
+					ui.turn_dependent_queue.pushIntoQueue(shake);
+					ui.turn_dependent_queue.pushIntoQueue(dmg_disp);
+				};
+
+			gui2::GuiLib::button_widgets[ability_id + "_option_button"].second->subscribeToPressEvent(press_func);
 		}
 
 		++c;
 	}
 
 	std::cout << "PRINTING HIERARCHY\n\n";
-	guiLib.printHierarchy(0, guiLib.renderHead.second);
+	gui2::GuiLib::printHierarchy(0, gui2::GuiLib::renderHead.second);
 
-	this->guiLib.createTextLabel(
+	gui2::GuiLib::createTextLabel(
 		"CurrentPlayerLabel",
 		{0, 0},
 		10,
@@ -434,7 +494,7 @@ void BattleState::initGui()
 		"Current Player : " + std::to_string(this->selectedPlayer)
 	);
 
-	this->guiLib.createTextLabel(
+	gui2::GuiLib::createTextLabel(
 		"Plr1HP",
 		{ 350, 0 },
 		10,
@@ -444,7 +504,7 @@ void BattleState::initGui()
 		"The One HP : "
 	);
 
-	this->guiLib.createTextLabel(
+	gui2::GuiLib::createTextLabel(
 		"Plr2HP",
 		{ 700, 0 },
 		10,
@@ -454,58 +514,80 @@ void BattleState::initGui()
 		"The Two HP : "
 	);
 
-	auto ATTACK_FUNC = [&]() {
-		uint16_t rand_multiplier = Randomizer::getRandomNumber() % 100;
+	auto ATTACK_FUNC = [this]() {
+		if (this->turn_status != TURN_STARTED && this->getTurnType() == TURN_PLAYER)
+		{
+			std::cout << "TURN STARTED\n";
+			this->turn_status = TURN_STARTED;
 
-		std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
-			new AnimationCommand(
-				true,
-				this->players.at(this->selectedPlayer).first,
-				"Amon",
-				"THE_ONE_ATTACK"
-			)
-			);
-
-		std::shared_ptr<AttackCommand> attack = std::shared_ptr<AttackCommand>(
-			new AttackCommand(
-				false,
-				this->players.at(this->selectedPlayer).first,
-				"Amon",
-				5.f * (rand_multiplier / 10.f)
-			)
-			);
-
-		std::cout << "ANIMATION ADDED" << "\n";
-
-		std::shared_ptr<ShakeCommand> shake = std::shared_ptr<ShakeCommand>(
-			new ShakeCommand(
-				false,
-				this->players.at(this->selectedPlayer).first,
-				"Amon",
-				{15.f, 0.f},
-				SHAKE_RIGHT,
-				40.f
-			)
-			);
-
-		std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
-			new DelayCommand(
-				true,
-				this->players.at(this->selectedPlayer).first,
-				"Amon",
-				200.f
-			)
-			);
-
-		ui.turn_dependent_queue.pushIntoQueue(command);
-		ui.turn_dependent_queue.pushIntoQueue(attack);
-		ui.turn_dependent_queue.pushIntoQueue(shake);
-		ui.turn_dependent_queue.pushIntoQueue(delay);
-
-		std::cout << this->players.at(this->selectedPlayer).first << " will do " << std::to_string(5.f * (rand_multiplier / 10.f)) << " damage!\n";
+			ui.onEnemyTurnStart();
+		}
 	};
 
-	ui.gui_manager.imageButtons["ATTACK_BUTTON"]->subscribeToPressEvent(ATTACK_FUNC);
+	/*
+	uint16_t rand_multiplier = Randomizer::getRandomNumber() % 100;
+	auto damage = 5.f * (rand_multiplier / 10.f);
+
+	std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
+		new AnimationCommand(
+			true,
+			this->players.at(this->selectedPlayer).first,
+			"Amon",
+			"THE_ONE_ATTACK"
+		)
+	);
+
+	std::shared_ptr<AttackCommand> attack = std::shared_ptr<AttackCommand>(
+		new AttackCommand(
+			false,
+			this->players.at(this->selectedPlayer).first,
+			"Amon",
+			damage
+		)
+	);
+
+	std::cout << "ANIMATION ADDED" << "\n";
+
+	std::shared_ptr<ShakeCommand> shake = std::shared_ptr<ShakeCommand>(
+		new ShakeCommand(
+			false,
+			this->players.at(this->selectedPlayer).first,
+			"Amon",
+			{ 15.f, 0.f },
+			SHAKE_RIGHT,
+			40.f
+		)
+	);
+
+	std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
+		new DelayCommand(
+			true,
+			this->players.at(this->selectedPlayer).first,
+			"Amon",
+			200.f
+		)
+	);
+
+	std::shared_ptr<DamageDisplayCommand> dmg_disp = std::shared_ptr<DamageDisplayCommand>(
+		new DamageDisplayCommand(
+			false,
+			this->players.at(this->selectedPlayer).first,
+			"Amon",
+			this->font,
+			damage
+		)
+	);
+
+	ui.turn_dependent_queue.pushIntoQueue(command);
+	ui.turn_dependent_queue.pushIntoQueue(attack);
+	ui.turn_dependent_queue.pushIntoQueue(shake);
+	ui.turn_dependent_queue.pushIntoQueue(delay);
+	ui.turn_dependent_queue.pushIntoQueue(dmg_disp);
+
+	std::cout << this->players.at(this->selectedPlayer).first << " will do " << std::to_string(5.f * (rand_multiplier / 10.f)) << " damage!\n";
+	*/
+
+	//ui.gui_manager.imageButtons["ATTACK_BUTTON"]->subscribeToPressEvent(ATTACK_FUNC);
 }
 
 void BattleState::addPlayers()
@@ -524,7 +606,7 @@ void BattleState::addPlayers()
 			{ 100.f, y },
 			comp,
 			this->textures["THE_ONE"],
-			{ 160.f, 160.f },
+			{ 160.f, 60.f },
 			player.second
 		);
 
@@ -537,7 +619,7 @@ void BattleState::addPlayers()
 
 		this->players.emplace_back(std::make_pair(player.first, btl_plr));
 
-		y += 200.f;
+		y += 180.f;
 		++i;
 	}
 }
@@ -631,17 +713,17 @@ void BattleState::playerTurn()
 
 void BattleState::enemyTurn()
 {
-
-	for (int i = 0; i != 10; i++)
+	for (int i = 0; i != 20; i++)
 	{
-		uint16_t plr = Randomizer::getRandomNumber() % 2;
+		uint16_t plr = Randomizer::getRandomNumber() % MAX_PLAYERS;
+		auto damage = this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::BITE_DAMAGE];
 
 		std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
 			new DelayCommand(
 				true,
 				"Amon",
 				this->players.at(plr).first,
-				10.f
+				100.f
 			)
 		);
 
@@ -649,7 +731,7 @@ void BattleState::enemyTurn()
 
 		std::shared_ptr<AnimationCommand> command = std::shared_ptr<AnimationCommand>(
 			new AnimationCommand(
-				true,
+				false,
 				"Amon",
 				this->players.at(plr).first,
 				"SLIME_ATTACK"
@@ -663,7 +745,7 @@ void BattleState::enemyTurn()
 				false,
 				"Amon",
 				this->players.at(plr).first,
-				this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::BITE_DAMAGE]
+				damage
 			)
 		);
 
@@ -687,9 +769,20 @@ void BattleState::enemyTurn()
 			)
 		);
 
+		std::shared_ptr<DamageDisplayCommand> dmg_disp = std::shared_ptr<DamageDisplayCommand>(
+			new DamageDisplayCommand(
+				false,
+				"Amon",
+				this->players.at(plr).first,
+				this->font,
+				damage
+			)
+		);
+
 		ui.turn_dependent_queue.pushIntoQueue(attack);
 		ui.turn_dependent_queue.pushIntoQueue(shake);
 		ui.turn_dependent_queue.pushIntoQueue(command2);
+		ui.turn_dependent_queue.pushIntoQueue(dmg_disp);
 	}
 }
 
@@ -712,90 +805,24 @@ void BattleState::updateInput(const float& dt)
 
 void BattleState::updateGui()
 {
-	if (this->turn_status == TURN_ENDED)
-		this->turn_status = TURN_UNSTARTED;
-
 	auto func = std::bind(&BattleState::getBattleEntity, this,
 		std::placeholders::_1);
 
 	ui.update(this->mousePosView, 0.f, func);
 	gui_manager.update(this->mousePosView, 0.f);
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	///////////////////////////////// TURN CODE ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	if (this->turn_status != TURN_STARTED && this->getTurnType() == TURN_PLAYER)
-	{
-		if (InputManager::returnKeyAction(sf::Keyboard::Key::Down) == INPUT_PRESSED)
-		{
-			++this->selectedPlayer;
-			int pre_plr = selectedPlayer - 1;
-
-			if (pre_plr < 0)
-				pre_plr = this->players.size() - 1;
-
-			if (selectedPlayer >= this->players.size())
-				this->selectedPlayer = 0;
-
-			std::string id1 = "plr_" + std::to_string(selectedPlayer);
-			std::string id2 = "plr_" + std::to_string(pre_plr);
-
-			for (auto& option : this->player_abilities.at(selectedPlayer))
-			{
-				std::string ability_id = id1 + "_" + std::to_string(option.id);
-
-				guiLib.makeOwnership(
-					guiLib.
-					list_widgets["TestList"].first,
-					this->guiLib.frame_widgets[ability_id].first
-				);
-
-				this->guiLib.frame_widgets[ability_id].second->disabled = false;
-			}
-
-			for (auto& option : this->player_abilities.at(pre_plr))
-			{
-				std::string ability_id = id2 + "_" + std::to_string(option.id);
-
-				guiLib.makeOwnership(
-					guiLib.frame_widgets["TestListBase"].first,
-					this->guiLib.frame_widgets[ability_id].first
-				);
-
-				this->guiLib.frame_widgets[ability_id].second->disabled = true;
-			}
-
-			this->guiLib.text_label_widgets["CurrentPlayerLabel"].second->setString("Current Player : " + this->players.at(this->selectedPlayer).first);
-		}
-		else if (InputManager::returnKeyAction(sf::Keyboard::Key::Z) == INPUT_PRESSED)
-		{
-			std::cout << "TURN STARTED\n";
-			this->turn_status = TURN_STARTED;
-
-			ui.onEnemyTurnStart();
-		}
-	}
-	else if (this->turn_status != TURN_STARTED && this->getTurnType() == TURN_ENEMY)
-	{
-		this->enemyTurn();
-		this->turn_status = TURN_STARTED;
-	}
-
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 	std::stringstream ss;
 
 	ss << "NAME : " << "The One " << "HEALTH : " << this->players.at(0).second.getModifierComp().phenotypes[ptm_k::HEALTH] << " / " << this->players.at(0).second.getModifierComp().phenotypes[ptm_k::MAX_HEALTH];
 
-	this->guiLib.text_label_widgets["Plr1HP"].second->setString(ss.str());
+	gui2::GuiLib::text_label_widgets["Plr1HP"].second->setString(ss.str());
 
 	ss.str("");
 	ss.clear();
 
 	ss << "NAME : " << "The Two " << "HEALTH : " << this->players.at(1).second.getModifierComp().phenotypes[ptm_k::HEALTH] << " / " << this->players.at(1).second.getModifierComp().phenotypes[ptm_k::MAX_HEALTH];
 
-	this->guiLib.text_label_widgets["Plr2HP"].second->setString(ss.str());
+	gui2::GuiLib::text_label_widgets["Plr2HP"].second->setString(ss.str());
 
 	ss.str("");
 	ss.clear();
@@ -865,15 +892,8 @@ void BattleState::updateGui()
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	if (InputManager::returnKeyAction(sf::Keyboard::Key::K) == INPUT_PRESSED)
-	{
-		ui.gui_manager.removeFrame("MENU_FRAME");
-	}
-
-	this->guiLib.update(this->mousePosView);
-
-	//tweenComp->playQueue(0.f);
-	//this->gui_manager.imageButtons["MAGIC_BUTTON"]->reposition(this->gui_manager.imageButtons["MAGIC_BUTTON"]->getPosition()->x, tweenComp->getValue());
+	gui2::GuiLib::update(this->mousePosView);
+	this->updateAbilityMenu();
 }
 
 void BattleState::updatePauseMenuButtons(const float& dt)
@@ -883,11 +903,123 @@ void BattleState::updatePauseMenuButtons(const float& dt)
 	}
 }
 
+void BattleState::incrementPlayerSelection()
+{
+	int available_plr = this->selectedPlayer + 1;
+
+	for (int available_plr = this->selectedPlayer + 1; available_plr != this->selectedPlayer; ++available_plr)
+	{
+		if (available_plr == this->player_abilities.size())
+			available_plr = 0;
+
+		if (available_plr == this->selectedPlayer)
+			break;
+
+		if (!this->players.at(available_plr).second.abilityChosen)
+		{
+			this->selectedPlayer = available_plr;
+			break;
+		}
+	}
+
+	int abilityUses = 0;
+	for (auto& itr : this->players)
+	{
+		if (itr.second.abilityChosen == true)
+			abilityUses++;
+	}
+
+	std::cout << "Ability Uses = " << abilityUses << "\n";
+
+	if (abilityUses == this->player_abilities.size())
+	{
+		if (this->turn_status != TURN_STARTED && this->getTurnType() == TURN_PLAYER)
+		{
+			std::cout << "TURN STARTED\n";
+			this->turn_status = TURN_STARTED;
+
+			ui.onEnemyTurnStart();
+		}
+	}
+}
+
+void BattleState::updateAbilityMenu()
+{
+	std::string id1 = "plr_" + std::to_string(this->selectedPlayer);
+
+	for (auto& option : this->player_abilities.at(selectedPlayer))
+	{
+		std::string ability_id = id1 + "_" + std::to_string(option.id);
+
+		gui2::GuiLib::makeOwnership(
+			gui2::GuiLib::
+			list_widgets["TestList"].first,
+			gui2::GuiLib::frame_widgets[ability_id].first
+		);
+
+		gui2::GuiLib::frame_widgets[ability_id].second->disabled = false;
+	}
+
+	for (int c = 0; c != this->player_abilities.size(); c++)
+	{
+		if (c == this->selectedPlayer)
+			continue;
+
+		std::string id2 = "plr_" + std::to_string(c);
+
+		for (auto& option : this->player_abilities.at(c))
+		{
+			std::string ability_id = id2 + "_" + std::to_string(option.id);
+
+			if (gui2::GuiLib::frame_widgets[ability_id].second->disabled == false)
+			{
+				gui2::GuiLib::makeOwnership(
+					gui2::GuiLib::frame_widgets["TestListBase"].first,
+					gui2::GuiLib::frame_widgets[ability_id].first
+				);
+
+				gui2::GuiLib::frame_widgets[ability_id].second->disabled = true;
+				gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
+			}
+		}
+	}
+
+	gui2::GuiLib::text_label_widgets["CurrentPlayerLabel"].second->setString("Current Player : " + this->players.at(this->selectedPlayer).first);
+}
+
 void BattleState::updateTurns()
 {
-	if (this->turn_status == TURN_STARTED)
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	///////////////////////////////// TURN CODE ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	if (this->turn_status != TURN_STARTED)
 	{
-		//std::cout << "EXECUTING" << "\n";
+		if (this->turn_status == TURN_ENDED)
+		{
+			this->turn_status = TURN_UNSTARTED;
+			this->selectedPlayer = 0;
+			
+			for (int i = 0; i < MAX_PLAYERS; i++)
+			{
+				this->players.at(i).second.abilityChosen = false;
+			}
+		}
+
+		if (this->getTurnType() == TURN_PLAYER)
+		{
+			if (InputManager::returnKeyAction(sf::Keyboard::Key::Down) == INPUT_PRESSED)
+			{
+				this->incrementPlayerSelection();
+			}
+		}
+		else if (this->getTurnType() == TURN_ENEMY)
+		{
+			this->enemyTurn();
+			this->turn_status = TURN_STARTED;
+		}
+	}
+	else if (this->turn_status == TURN_STARTED)
+	{
 		auto func = std::bind(&BattleState::getBattleEntity, this,
 			std::placeholders::_1);
 
@@ -911,18 +1043,19 @@ void BattleState::updateTurns()
 			}
 		}
 	}
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
 void BattleState::update(const float& dt)
 {
 	this->updateMousePositions();
-	//this->updateKeytime(dt);
 	this->updateInput(dt);
 
 	if (!this->paused) {
 		this->updateGui();
 		this->updateTurns();
-		//this->updateEditorInput(dt);
 
 		for (auto& player : players)
 		{
@@ -945,7 +1078,7 @@ void BattleState::renderGui(sf::RenderTarget& target)
 {
 	ui.render(target);
 	gui_manager.render(target);
-	guiLib.render(target);
+	gui2::GuiLib::render(target);
 }
 
 void BattleState::render(sf::RenderTarget* target)

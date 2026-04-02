@@ -4,7 +4,6 @@
 #include "EditorState.h"
 #include "SettingsState.h"
 #include "GuiManager.h"
-#include "GuiLib.h"
 
 class MainMenuState :
     public State {
@@ -14,7 +13,6 @@ private:
 	sf::Font font;
 
 	gui::GuiManager guiManager;
-	gui2::GuiLib guiLib;
 
 	void initVariables();
 	void initBackground();

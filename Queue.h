@@ -22,6 +22,7 @@ enum ShakeDirection {
 
 
 class ActionCommand {
+	friend class ActionQueue;
 protected:
 	CommandInfo execution_info;
 
@@ -90,8 +91,15 @@ public:
 class DamageDisplayCommand : public ActionCommand
 {
 protected:
+	std::string labelName = "";
+	float damage = 0.f;
+	ClockComp clcCmp;
 
+	sf::Font& font;
 public:
+	DamageDisplayCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Font& font, float damage);
+
+	void startExecution(BattleEntity* caster, BattleEntity* target);
 };
 
 // Command that waits for the Gui to finish before proceeding with the rest of the queue

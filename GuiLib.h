@@ -515,13 +515,14 @@ namespace gui2 {
 	typedef std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>>::reverse_iterator rev_btn_itr;
 	typedef std::multimap<gui2::gui_uuid, std::weak_ptr<gui2::Widget>, cmp>::reverse_iterator rev_hierarchy_wid_itr;
 
+	// 
 	class GuiLib
 	{
 	private:
-		std::multimap<gui2::gui_uuid, std::shared_ptr<gui2::Widget>, cmp> widgets;
+		static std::multimap<gui2::gui_uuid, std::shared_ptr<gui2::Widget>, cmp> widgets;
 
 		template <typename T>
-		void destroyMarkedWidgets(std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<T>>>& container)
+		static void destroyMarkedWidgets(std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<T>>>& container)
 		{
 			for (auto itr = container.begin(); itr != container.end();)
 			{
@@ -536,7 +537,7 @@ namespace gui2 {
 			}
 		};
 
-		gui2::gui_uuid findHighestButton(sf::Vector2f mousePos, std::shared_ptr<gui2::Widget> child_to_search)
+		static gui2::gui_uuid findHighestButton(sf::Vector2f mousePos, std::shared_ptr<gui2::Widget> child_to_search)
 		{
 			rev_hierarchy_wid_itr child_itr;
 
@@ -545,7 +546,7 @@ namespace gui2 {
 				auto shrd_ptr = child_itr->second.lock();
 				if (!shrd_ptr) { continue; }
 
-				if (shrd_ptr->disabled != true)
+				if (!shrd_ptr->disabled)
 				{
 					if (shrd_ptr->child_widgets.empty() && typeid(*shrd_ptr.get()) == typeid(gui2::ButtonWidget) && shrd_ptr->isWithinBounds(mousePos))
 					{
@@ -553,7 +554,7 @@ namespace gui2 {
 					}
 					else
 					{
-						auto val = this->findHighestButton(mousePos, shrd_ptr);
+						auto val = GuiLib::findHighestButton(mousePos, shrd_ptr);
 
 						if (val.self_id == 0)
 							continue;
@@ -567,44 +568,41 @@ namespace gui2 {
 		};
 
 	public:
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::FrameWidget>>> frame_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::TextLabelWidget>>> text_label_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ImageLabelWidget>>> image_label_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ListWidget>>> list_widgets;
-		std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>> button_widgets;
+		static std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::FrameWidget>>> frame_widgets;
+		static std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::TextLabelWidget>>> text_label_widgets;
+		static std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ImageLabelWidget>>> image_label_widgets;
+		static std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ListWidget>>> list_widgets;
+		static std::map<std::string, std::pair<gui2::gui_uuid, std::shared_ptr<gui2::ButtonWidget>>> button_widgets;
 
-		std::pair<gui2::gui_uuid, std::shared_ptr<gui2::Widget>> renderHead;
+		static std::pair<gui2::gui_uuid, std::shared_ptr<gui2::Widget>> renderHead;
 
-		GuiLib();
-		~GuiLib();
-
-		void createFrame(
+		static void createFrame(
 			std::string frameName,
 			sf::Vector2f pos, uint32_t z_index,
 			sf::Vector2f size,
 			const float tileWidth,
 			tex::TextureAtlas& atlas);
 
-		void createTextLabel(
+		static void createTextLabel(
 			std::string labelName,
 			sf::Vector2f pos, uint32_t z_index,
 			sf::Vector2f size,
 			unsigned charSize, sf::Font& font,
 			std::string text);
 
-		void createButton(
+		static void createButton(
 			std::string buttonName,
 			sf::Vector2f pos, uint32_t z_index,
 			sf::Vector2f size);
 
-		void createList(
+		static void createList(
 			std::string listName,
 			sf::Vector2f pos, uint32_t z_index,
 			sf::Vector2f size,
 			float padding_x, float padding_y,
 			float objWidth, float objHeight);
 
-		void createImageLabel(
+		static void createImageLabel(
 			std::string labelName,
 			sf::Vector2f pos, uint32_t z_index,
 			sf::Vector2f size,
@@ -612,10 +610,10 @@ namespace gui2 {
 			gui2::IMG_PROPERTY sizeProp = gui2::FIXED_SIZE,
 			sf::Color color = sf::Color::White);
 
-		void makeOwnership(gui2::gui_uuid owner_id, gui2::gui_uuid child_id);
-		void destroyWidget(gui2::gui_uuid widget_id);
+		static void makeOwnership(gui2::gui_uuid owner_id, gui2::gui_uuid child_id);
+		static void destroyWidget(gui2::gui_uuid widget_id);
 
-		void printHierarchy(int tab_spaces, std::shared_ptr<gui2::Widget> child_to_search)
+		static void printHierarchy(int tab_spaces, std::shared_ptr<gui2::Widget> child_to_search)
 		{
 			for (int i = 0; i < tab_spaces; i++)
 			{
@@ -635,12 +633,12 @@ namespace gui2 {
 
 				auto child_id = typeid(*shrd_ptr.get()).name();
 
-				this->printHierarchy(tab_spaces + 1, shrd_ptr);
+				GuiLib::printHierarchy(tab_spaces + 1, shrd_ptr);
 			}
 		};
 
-		virtual void update(const sf::Vector2f& mousePos);
-		virtual void render(sf::RenderTarget& target);
+		static void update(const sf::Vector2f& mousePos);
+		static void render(sf::RenderTarget& target);
 	};
 }
 

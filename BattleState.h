@@ -6,7 +6,6 @@
 #include "TileMap.h"
 #include "BattleEntity.h"
 #include "TweenComp.h"
-#include "GuiLib.h"
 #include "Queue.h"
 
 enum BattleInfo {
@@ -27,7 +26,7 @@ enum TurnType {
 	TURN_ENEMY
 };
 
-
+constexpr int MAX_PLAYERS = 4;
 
 class BattleUI
 {
@@ -55,13 +54,12 @@ private:
 	sf::Font font;
 
 	std::map<std::string, sf::Texture> textures;
-	std::array<std::vector<Ability>, 2> player_abilities;
+	std::array<std::vector<Ability>, MAX_PLAYERS> player_abilities;
 
 	ActionQueue turn_independent_queue;
 	ActionQueue turn_dependent_queue;
 
 	gui::GuiManager gui_manager;
-	gui2::GuiLib guiLib;
 
 	sf::Vector2f mousePos;
 
@@ -78,7 +76,7 @@ public:
 	BattleUI();
 	~BattleUI();
 
-	void init(const std::array<std::vector<Ability>, 2> player_abilities);
+	void init(const std::array<std::vector<Ability>, MAX_PLAYERS> player_abilities);
 
 	void addAttackOption(std::string name);
 	void addItemOption(std::string name);
@@ -109,6 +107,7 @@ private:
 	TurnType first_turn =                             TURN_UNDECIDED;
 	TurnType second_turn =                            TURN_UNDECIDED;
 	int turn_count =                                  0;
+	bool readyForTurn =								  false;
 
 	int selectedPlayer{};
 
@@ -129,9 +128,30 @@ private:
 		{ 2, "World Destroying Attack", "Destroys the direction entirely" },
 		{ 3, "Cocoon", "Spin the silky thread of chrysalism" },
 	};
-	std::array<std::vector<Ability>, 2> player_abilities = {
+	std::vector<Ability> plr_3 = {
+		{ 1, "Void", "Channels Energy from the void" },
+		{ 2, "Purple Slash", "Millions of purple slashes" },
+		{ 3, "Domain of the Void", "Void Dimension" },
+		{ 4, "Six Seven", "Better left untouched" },
+	};
+	std::vector<Ability> plr_4 = {
+		{ 1, "Red Flash", "Destroys the entire direction" },
+		{ 2, "Oculus", "Summons Oculus for 10 turns" },
+		{ 3, "Direction Destroyer", "Also destroys the entire direction" },
+		{ 4, "Hyperbeam", "Fires a planet-shattering beam" },
+		{ 5, "Hellfire burst", "Bursts of Hellfire pervade the region in the screams of Hell" },
+		{ 6, "Visionary Armor", "Armor of Future Sight" },
+		{ 7, "Hyperorb", "Orbs fired at 80 times per second" },
+		{ 8, "Warping", "Warp from one point to another" },
+		{ 9, "Red Dimension", "A Domain overflowing with hues of scarlet and blood" },
+		{ 10, "Telekinesis", "Quickly tears opponents, lasts 3 turns" },
+		{ 11, "Second Form", "The Cocoon tears as wings of Judgement flutter out" },
+	};
+	std::array<std::vector<Ability>, MAX_PLAYERS> player_abilities = {
 		plr_1,
-		plr_2
+		plr_2,
+		plr_3,
+		plr_4
 	};
 
 	const TurnType getTurnType() const
@@ -160,7 +180,8 @@ private:
 	void playerTurn();
 	void enemyTurn();
 
-	//void performTurn();
+	void updateAbilityMenu();
+	void incrementPlayerSelection();
 
 public:
 	BattleState(StateData* stateData, sf::Font& font);
