@@ -64,15 +64,16 @@ void AnimationCommand::startExecution(BattleEntity* caster, BattleEntity* target
 	// else it finishes execution without waiting for animation to finish playing
 	if (caster->animComp.isDone(this->animQueueId) == true)
 	{
-		std::cout << "DONE!!\n";
+		//std::cout << "DONE!!\n";
 		this->execution_info = COMMAND_EXECUTE_FINISHED;
 	}
 }
 
-ShakeCommand::ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f shake_intensity, ShakeDirection dir, float time)
+ShakeCommand::ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f start_pos, sf::Vector2f shake_intensity, ShakeDirection dir, float time)
 	: ActionCommand(haltQueue, casterName, targetName)
 {
 	this->twnQueueId = 0;
+	this->start_pos = start_pos;
 	this->shake_intensity = shake_intensity;
 	this->time = time;
 	this->dir = dir;
@@ -82,7 +83,7 @@ void ShakeCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 {
 	if (this->execution_info == COMMAND_EXECUTE_UNSTARTED)
 	{
-		sf::Vector2f pos = target->getPosition();
+		sf::Vector2f pos = this->start_pos;
 		sf::Vector2f pos1 = pos + shake_intensity;
 		sf::Vector2f pos2 = pos - shake_intensity;
 
@@ -90,101 +91,114 @@ void ShakeCommand::startExecution(BattleEntity* caster, BattleEntity* target)
 
 		std::cout << "TWN ADDING" << "\n";
 
-		auto func = std::bind(&BattleEntity::transformTwn, target,
-			std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
-
 		if (dir == SHAKE_RIGHT)
 		{
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
+			this->twnQueueId = target->twnComp.createTween(
 				234325262244,
+				{
+					pos.x,
+					pos.y,
+				},
+				{
+					pos1.x,
+					pos1.y,
+				},
 				3,
-				{
-					pos, {1,1}, sf::Color::White,
-					pos1, {1,1}, sf::Color::White
-				},
-				time,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
-				234325262264,
-				1,
+			this->twnQueueId = target->twnComp.createTween(
+				234325262244,
 				{
-					pos1, {1,1}, sf::Color::White,
-					pos2, {1,1}, sf::Color::White
+					pos1.x,
+					pos1.y,
 				},
-				time,
+				{
+					pos2.x,
+					pos2.y,
+				},
+				3,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
-				234325262264,
-				1,
+			this->twnQueueId = target->twnComp.createTween(
+				234325262244,
 				{
-					pos2, {1,1}, sf::Color::White,
-					pos, {1,1}, sf::Color::White
+					pos2.x,
+					pos2.y,
 				},
-				time,
+				{
+					pos.x,
+					pos.y,
+				},
+				3,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 		}
 		else if (dir == SHAKE_LEFT)
 		{
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
+
+			this->twnQueueId = target->twnComp.createTween(
 				234325262244,
+				{
+					pos.x,
+					pos.y,
+				},
+				{
+					pos2.x,
+					pos2.y,
+				},
 				3,
-				{
-					pos, {1,1}, sf::Color::White,
-					pos2, {1,1}, sf::Color::White
-				},
-				time,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
-				234325262264,
-				1,
+			this->twnQueueId = target->twnComp.createTween(
+				234325262244,
 				{
-					pos2, {1,1}, sf::Color::White,
-					pos1, {1,1}, sf::Color::White
+					pos2.x,
+					pos2.y,
 				},
-				time,
+				{
+					pos1.x,
+					pos1.y,
+				},
+				3,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 
-			this->twnQueueId = target->twnComp.createTransformBatch(
-				func,
-				234325262264,
-				1,
+			this->twnQueueId = target->twnComp.createTween(
+				234325262244,
 				{
-					pos1, {1,1}, sf::Color::White,
-					pos, {1,1}, sf::Color::White
+					pos1.x,
+					pos1.y,
 				},
-				time,
+				{
+					pos.x,
+					pos.y,
+				},
+				3,
 				EASING_LINEAR_IN_OUT,
+				time,
 				PLAY_ONCE
 			);
 		}
 
-		//std::cout << pos.x << " POS_BEFORE\n";
-
 		this->execution_info = COMMAND_EXECUTE_STARTED;
 	}
 
-	if (target->twnComp.isBatchPlayed(234325262264))
+	if (target->twnComp.isTweenPlayed(this->twnQueueId))
 	{
 		std::cout << "TWN DONE!!\n";
-		//std::cout << target->getPosition().x << " POS_AFTER\n";
 		this->execution_info = COMMAND_EXECUTE_FINISHED;
 	}
 }

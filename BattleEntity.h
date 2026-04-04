@@ -23,6 +23,7 @@ protected:
 	);
 	void createAnimationComponent(const sf::Texture& texture_sheet);
 
+	void useTweenValues();
 public:
 	AnimComp animComp;
 	twn::TweenComp twnComp;
@@ -45,23 +46,6 @@ public:
 			//std::cout << "DAMAGE : " << damage << "\n";
 		}
 	};
-
-	void transformTwn(std::string prop, float a, float b, float c, float d)
-	{
-		//std::cout << "changing\n";
-		if (prop == "Reposition")
-		{
-			this->entity.setPosition({a, b});
-		}
-		else if (prop == "Resize")
-		{
-			this->entity.setScale({ a, b });
-		}
-		else if (prop == "Recolor")
-		{
-			this->entity.setColor({ (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d });
-		}
-	}
 
 	virtual void update(const float& dt);
 	virtual void render(sf::RenderTarget& target);

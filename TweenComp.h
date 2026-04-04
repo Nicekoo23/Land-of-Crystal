@@ -1,6 +1,5 @@
 #pragma once
 
-
 enum EasingStyle
 {
 	EASING_LINEAR_IN,
@@ -24,7 +23,7 @@ enum EasingStyle
 
 namespace twn
 {
-	typedef std::function<void(std::string prop, float, float, float, float)> upd_fn;
+	typedef std::vector<float> property_vector;
 
 	struct TransformTwnInf
 	{
@@ -40,8 +39,6 @@ namespace twn
 	class TweenComp
 	{
 	private:
-		//std::function<void(T)> callable;
-
 		class TweenImplementer
 		{
 		public:
@@ -104,215 +101,48 @@ namespace twn
 		// unlike the animation component, there is no separate tween class as a way to save tweens, as they have nothing to save
 		// I might add a way to eventually save the basic properties to make it easier to reuse them but i'll see
 
-		class Tween_Entry_Base
+		class TweenExecutor
 		{
 		public:
-			std::string propertyName;
+			property_vector startValues = { 0,0,0,0 };
+			property_vector currentValues = { 0,0,0,0 };
+			property_vector targetValues = { 0,0,0,0 };
 
-			upd_fn callable;
+			uint64_t tween_id;
+			uint64_t ownerId;
+			uint64_t priority;
 
-			virtual void play(const float& dt, float timePassed, float tweenTime) = 0;
-			//virtual void reset() = 0;
-
-			Tween_Entry_Base(upd_fn fn, std::string propertyName)
-			{
-				this->callable = fn;
-				this->propertyName = propertyName;
-			}
-			virtual ~Tween_Entry_Base() {};
-
-			virtual void reset() = 0;
-			virtual void finish() = 0;
-
-		};
-
-		class Generic_Tween_Entry : public Tween_Entry_Base
-		{
-		public:
-			float startValue;
-			float value;
-			float targetValue;
-
-			Generic_Tween_Entry(std::string propertyName, upd_fn fn, float value, float targetValue)
-				: Tween_Entry_Base(fn, propertyName)
-			{
-				this->value = value;
-				this->startValue = value;
-				this->targetValue = targetValue;
-			}
-
-			~Generic_Tween_Entry() {}
-
-			void play(const float& dt, float timePassed, float tweenTime)
-			{
-				this->value = TweenImplementer::SineTween::easeInOut(timePassed, this->startValue, this->targetValue - this->startValue, tweenTime);
-				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
-			}
-
-			// resets the tween
-			void reset()
-			{
-				this->value = this->startValue;
-				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
-			}
-			void finish()
-			{
-				this->value = this->targetValue;
-				this->callable(this->propertyName, value, 0.f, 0.f, 0.f);
-			}
-		};
-
-		class Vector3f_Tween_Entry : public Tween_Entry_Base
-		{
-		public:
-			sf::Vector3f startValue;
-			sf::Vector3f value;
-			sf::Vector3f targetValue;
-
-			Vector3f_Tween_Entry(std::string propertyName, upd_fn fn, sf::Vector3f value, sf::Vector3f targetValue)
-				: Tween_Entry_Base(fn, propertyName)
-			{
-				this->value = value;
-				this->startValue = value;
-				this->targetValue = targetValue;
-
-				//this->clockComp = ClockComp();
-			}
-
-			~Vector3f_Tween_Entry() {}
-
-			void play(const float& dt, float timePassed, float tweenTime)
-			{
-				this->value = {
-						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.x, this->targetValue.x - this->startValue.x, tweenTime),
-						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.y, this->targetValue.y - this->startValue.y, tweenTime),
-						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.z, this->targetValue.z - this->startValue.z, tweenTime)
-				};
-
-				this->callable(this->propertyName, value.x, value.y, value.z, 0.f);
-			}
-
-			void reset() 
-			{ 
-				this->value = this->startValue; 
-				this->callable(this->propertyName, value.x, value.y, value.z, 0.f); 
-			}
-			void finish()
-			{
-				this->value = this->targetValue;
-				this->callable(this->propertyName, value.x, value.y, value.z, 0.f);
-			}
-		};
-
-		class Vector2f_Tween_Entry : public Tween_Entry_Base
-		{
-		public:
-			sf::Vector2f startValue;
-			sf::Vector2f value;
-			sf::Vector2f targetValue;
-
-			Vector2f_Tween_Entry(std::string propertyName, upd_fn fn, sf::Vector2f value, sf::Vector2f targetValue)
-				: Tween_Entry_Base(fn, propertyName)
-			{
-				this->value = value;
-				this->startValue = value;
-				this->targetValue = targetValue;
-			}
-
-			~Vector2f_Tween_Entry() {}
-
-			void play(const float& dt, float timePassed, float tweenTime)
-			{
-				this->value = {
-						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.x, this->targetValue.x - this->startValue.x, tweenTime),
-						TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.y, this->targetValue.y - this->startValue.y, tweenTime)
-				};
-
-
-				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
-			}
-
-			void reset()
-			{
-				this->value = this->startValue;
-				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
-			}
-			void finish()
-			{
-				this->value = this->targetValue;
-				this->callable(this->propertyName, value.x, value.y, 0.f, 0.f);
-			}
-		};
-
-		class Color_Tween_Entry : public Tween_Entry_Base
-		{
-		public:
-			sf::Color startValue;
-			sf::Color value;
-			sf::Color targetValue;
-
-			Color_Tween_Entry(std::string propertyName, upd_fn fn, sf::Color value, sf::Color targetValue)
-				: Tween_Entry_Base(fn, propertyName)
-			{
-				this->value = value;
-				this->startValue = value;
-				this->targetValue = targetValue;
-			}
-
-			~Color_Tween_Entry() {}
-
-			void play(const float& dt, float timePassed, float tweenTime)
-			{
-				this->value = {
-						static_cast<uint8_t>(TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.r, this->targetValue.r - this->startValue.r, tweenTime)),
-						static_cast<uint8_t>(TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.g, this->targetValue.g - this->startValue.g, tweenTime)),
-						static_cast<uint8_t>(TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.b, this->targetValue.b - this->startValue.b, tweenTime)),
-						static_cast<uint8_t>(TweenImplementer::SineTween::easeInOut(timePassed, this->startValue.a, this->targetValue.a - this->startValue.a, tweenTime))
-				};
-
-				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
-			}
-
-			void reset()
-			{
-				this->value = this->startValue;
-				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
-			}
-			void finish()
-			{
-				this->value = this->targetValue;
-				this->callable(this->propertyName, value.r, value.g, value.b, value.a);
-			}
-
-		};
-
-		class TweenBatch
-		{
-		public:
-			const uint64_t _tween_id;
-			const uint64_t _priority;
-
-			const uint64_t ownerId;
-
-			bool done;
-			bool paused;
+			bool done = false;
+			bool paused = false;
 			bool started = false;
 
-			int repeatTimes;
-			int repeated;
+			int repeatTimes = 1;
+			int repeated = 0;
 
-			float tweenTime;
+			float tweenTime = 0;
 
 			EasingStyle easeStyle;
 			PlayType playType;
 
-			ClockComp clockComp;
+			ClockComp clockComp{};
 
-			std::vector<Tween_Entry_Base*> tweens;
-
-			TweenBatch(uint64_t ownerId, uint64_t id, uint64_t priority, EasingStyle easeStyle, float duration, PlayType playType, int repeatTimes = 1)
-				: _tween_id(id), _priority(priority), ownerId(ownerId)
+			TweenExecutor(
+				uint64_t ownerId,
+				uint64_t id,
+				property_vector start_values, property_vector target_values,
+				uint64_t priority,
+				EasingStyle easeStyle,
+				float duration,
+				PlayType playType,
+				int repeatTimes = 1
+			) : priority(priority)
 			{
+				startValues = start_values;
+				currentValues = start_values;
+				targetValues = target_values;
+
+				this->ownerId = ownerId;
+				this->tween_id = id;
 				this->playType = playType;
 				this->easeStyle = easeStyle;
 				this->tweenTime = duration;
@@ -320,16 +150,11 @@ namespace twn
 				this->repeated = false;
 				this->done = false;
 				this->paused = false;
-
-				clockComp = ClockComp();
 			};
-
-			~TweenBatch()
+			~TweenExecutor()
 			{
-				tweens.clear();
-			}
-
-			void addTweenEntry(Tween_Entry_Base* entry) { tweens.push_back(entry); }
+				
+			};
 
 			const bool play(const float& dt)
 			{
@@ -344,8 +169,15 @@ namespace twn
 
 				float timePassed = static_cast<float>(clockComp.getElapsedTimeSinceStamp());
 				if (this->tweenTime - timePassed > 1.f)
-					for (auto twn : tweens)
-						twn->play(dt, timePassed, tweenTime);
+					for (int i = 0; i != this->startValues.size(); ++i)
+					{
+						this->currentValues.at(i) = TweenImplementer::SineTween::easeInOut(
+							timePassed,
+							this->startValues.at(i),
+							this->targetValues.at(i) - this->startValues.at(i),
+							tweenTime
+						);
+					}
 				else
 				{
 					if (this->playType == LOOP)
@@ -354,6 +186,7 @@ namespace twn
 						if (this->repeatTimes == this->repeated)
 						{
 							this->finish();
+							this->done = true;
 						}
 						else
 							this->reset();
@@ -361,125 +194,99 @@ namespace twn
 					else if (this->playType == PLAY_ONCE)
 					{
 						this->finish();
+						this->done = true;
 					}
 				}
 
 				return this->done;
 			}
-			void pause() { paused = true; }
+
+			// puase the tween
+			void pause() { paused = true; };
+			// resets the tween
 			void reset()
 			{
-				this->started = false;
-				this->done = false;
-				for (auto twn : tweens)
-					twn->reset();
+				for (int i = 0; i != this->startValues.size(); ++i)
+					this->currentValues.at(i) = this->startValues.at(i);
 			}
 			void finish()
 			{
-				this->done = true;
-				for (auto twn : tweens)
-					twn->finish();
+				for (int i = 0; i != this->startValues.size(); ++i)
+					this->currentValues.at(i) = this->targetValues.at(i);
 			}
 		};
 
 		class Compare
 		{
 		public:
-			bool operator() (std::shared_ptr<TweenBatch>& a, std::shared_ptr<TweenBatch>& b) const
+			bool operator() (TweenExecutor& a, TweenExecutor& b) const
 			{
-				return a->_priority < b->_priority;
+				return a.priority < b.priority;
 			}
 		};
 
-		std::priority_queue<std::shared_ptr<TweenBatch>, std::vector<std::shared_ptr<TweenBatch>>, Compare> tweenQueue;
+		std::deque<TweenExecutor> tweenQueue;
 
 		bool paused;
-
 	public:
 		TweenComp();
 		~TweenComp();
 
 		// adds new tween entry to queue and returns its id, this id is important, make sure to save it if needed
-		const uint64_t createTransformBatch(
-			std::function<void(std::string, float, float, float, float)> callable,
+		const uint64_t createTween(
 			uint64_t ownerId,
+			property_vector start_values, property_vector target_values,
 			uint64_t priority,
-			TransformTwnInf info,
-			float duration,
 			EasingStyle easeStyle,
-			PlayType playType,
-			int repeatTimes = 1);
-
-		/*
-		const uint64_t addGenericTweenToQueue(
-			std::string propertyName,
-			uint64_t ownerId,
-			std::function<void(float, float, float, float)> callable,
-			uint64_t priority,
-			float valueToTween, float finalValue,
 			float duration,
-			EasingStyle easeStyle,
 			PlayType playType,
-			int repeatTimes = 1);
-
-		const uint64_t addVector2fTweenToQueue(
-			std::string propertyName,
-			uint64_t ownerId,
-			std::function<void(float, float, float, float)> callable,
-			uint64_t priority,
-			sf::Vector2f valueToTween, sf::Vector2f finalValue,
-			float duration,
-			EasingStyle easeStyle,
-			PlayType playType,
-			int repeatTimes = 1);
-
-		const uint64_t addVector3fTweenToQueue(
-			std::string propertyName,
-			uint64_t ownerId,
-			std::function<void(float, float, float, float)> callable,
-			uint64_t priority,
-			sf::Vector3f valueToTween, sf::Vector3f finalValue,
-			float duration,
-			EasingStyle easeStyle,
-			PlayType playType,
-			int repeatTimes = 1);
-
-		const uint64_t addColorTweenToQueue(
-			std::string propertyName,
-			uint64_t ownerId,
-			std::function<void(float, float, float, float)> callable,
-			uint64_t priority,
-			sf::Color valueToTween, sf::Color finalValue,
-			float duration,
-			EasingStyle easeStyle,
-			PlayType playType,
-			int repeatTimes = 1);
-		*/
+			int repeatTimes = 1
+		);
 
 		[[nodiscard]] const bool isQueuePlayed() const
 		{
 			return this->tweenQueue.empty();
 		}
 
-		[[nodiscard]] const uint64_t getStoredOwnerId() const
+		const uint64_t getStoredOwnerId() const
 		{
 			if (this->tweenQueue.empty() == true)
 				return 0;
-			return this->tweenQueue.top()->ownerId;
+			return this->tweenQueue.front().ownerId;
 		}
 
-		[[nodiscard]] const bool isSameId(const uint64_t ownerId) const
+		const uint64_t getStoredTweenId() const
 		{
-			if (this->getStoredOwnerId() == 0)
-				return false;
-			return this->getStoredOwnerId() == ownerId;
+			if (this->tweenQueue.empty() == true)
+				return 0;
+			return this->tweenQueue.front().tween_id;
 		}
 
-		[[nodiscard]] const bool isBatchPlayed(const uint64_t ownerId) const
+		const bool isTweenPlayed(const uint64_t tween_id) const
 		{
-			if (this->isSameId(ownerId) && this->tweenQueue.top()->done)
+			if (this->tweenQueue.empty())
+				return true;
+			if (this->tweenQueue.front().tween_id == tween_id && this->tweenQueue.front().done)
 				return true;
 			return false;
+		}
+
+		const bool isPlaying() const
+		{
+			if (this->tweenQueue.empty())
+				return false;
+			if (!this->paused && this->tweenQueue.front().started && !this->tweenQueue.front().done)
+				return true;
+
+			return false;
+		}
+
+		property_vector getCurrentValues() const
+		{
+			if (this->tweenQueue.empty())
+				return {};
+
+			return this->tweenQueue.front().currentValues;
 		}
 
 		void playQueue(const float& dt);

@@ -78,8 +78,6 @@ void GameState::initTileMap() {
 void GameState::initPlayers() {
 	EntityManager::initNewPlayer("The One", 0, 0, this->textures["PLAYER_IDLE_2"]);
 	EntityManager::initNewPlayer("The Two", 0, 0, this->textures["PLAYER_IDLE_2"]);
-	EntityManager::initNewPlayer("The Three", 0, 0, this->textures["PLAYER_IDLE_2"]);
-	EntityManager::initNewPlayer("The Four", 0, 0, this->textures["PLAYER_IDLE_2"]);
 
 	EntityManager::initPlayerComponent("The One", this->keybinds); 
 	EntityManager::init(this->textures["STICKFIGURE_PLACEHOLDER"]);

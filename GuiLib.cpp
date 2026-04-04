@@ -160,7 +160,7 @@ void gui2::FrameWidget::recolor(sf::Color color)
 
 void gui2::FrameWidget::update(const sf::Vector2f& mousePos)
 {
-	this->updateTween();
+	gui2::Widget::update(mousePos);
 }
 
 void gui2::FrameWidget::render(sf::RenderTarget& target)
@@ -344,7 +344,7 @@ void gui2::TextLabelWidget::setTextColor(std::string targetColor, sf::Color colo
 
 void gui2::TextLabelWidget::update(const sf::Vector2f& mousePos)
 {
-	this->updateTween();
+	gui2::Widget::update(mousePos);
 }
 
 void gui2::TextLabelWidget::render(sf::RenderTarget& target)
@@ -414,7 +414,7 @@ void gui2::ImageLabelWidget::recolor(sf::Color color)
 
 void gui2::ImageLabelWidget::update(const sf::Vector2f& mousePos)
 {
-
+	gui2::Widget::update(mousePos);
 }
 
 void gui2::ImageLabelWidget::render(sf::RenderTarget& target)
@@ -479,7 +479,7 @@ void gui2::ButtonWidget::onHoverEnd()
 
 void gui2::ButtonWidget::update(const sf::Vector2f& mousePos)
 {
-	this->updateTween();
+	gui2::Widget::update(mousePos);
 }
 
 void gui2::ButtonWidget::render(sf::RenderTarget& target)
@@ -575,7 +575,7 @@ void gui2::ListWidget::recolor(sf::Color color)
 
 void gui2::ListWidget::update(const sf::Vector2f& mousePosWindow)
 {
-	this->updateTween();
+	gui2::Widget::update(mousePosWindow);
 }
 
 void gui2::ListWidget::render(sf::RenderTarget& target)
@@ -899,10 +899,7 @@ void gui2::GuiLib::update(const sf::Vector2f& mousePos)
 		}
 	}
 
-	for (auto& itr : GuiLib::widgets)
-	{
-		itr.second->cleanupChildWidgets();
-	}
+	gui2::GuiLib::renderHead.second->update(mousePos);
 }
 
 void gui2::GuiLib::render(sf::RenderTarget& target)

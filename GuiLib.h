@@ -90,9 +90,48 @@ namespace gui2 {
 		}
 
 		virtual void setupDefaultColors() {};
+		virtual void calculateFromTween()
+		{
+			if (!this->tweenComp.isPlaying())
+				return;
+
+			auto vals = this->tweenComp.getCurrentValues();
+			size_t valSize = vals.size();
+
+			if (vals.size() >= 2)
+			{
+				// Position
+				// 0 = x, 1 = y
+				if (vals.at(0) != (float)INT_MAX && vals.at(1) != (float)INT_MAX)
+				{
+					this->position = { vals.at(0), vals.at(1) };
+					this->shape.setPosition({ vals.at(0), vals.at(1) });
+				}
+			}
+			if (vals.size() >= 4)
+			{
+				// Size
+				// 2 = x, 3 = y
+				if (vals.at(2) != (float)INT_MAX && vals.at(3) != (float)INT_MAX)
+				{
+					this->size = { vals.at(2), vals.at(3) };
+					this->shape.setScale({ vals.at(2), vals.at(3) });
+				}
+			}
+			if (vals.size() >= 8)
+			{
+				// Color
+				// 4 = r, 5 = g, 6 = b, 7 = a
+				if (vals.at(4) != (float)INT_MAX && vals.at(5) != (float)INT_MAX && vals.at(6) != (float)INT_MAX && vals.at(7) != (float)INT_MAX)
+				{
+					this->shape.setFillColor({ (uint8_t)vals.at(4), (uint8_t)vals.at(5), (uint8_t)vals.at(6), (uint8_t)vals.at(7) });
+				}
+			}
+		}
 		virtual void updateTween()
 		{
-			//this->tweenComp.playQueue(0.f);
+			this->tweenComp.playQueue(0.f);
+			this->calculateFromTween();
 		};
 		virtual void removeChild(gui2::gui_uuid child_id) {
 			for (auto render_itr = this->child_widgets.begin(); render_itr != this->child_widgets.end();)
@@ -111,7 +150,7 @@ namespace gui2 {
 
 	public:
 		bool disabled = false;
-		//twn::TweenComp tweenComp;
+		twn::TweenComp tweenComp;
 
 		sf::Vector2f getPosition() const
 		{
@@ -218,10 +257,19 @@ namespace gui2 {
 
 		virtual void update(const sf::Vector2f& mousePos)
 		{
-			for (auto& child : this->child_widgets)
+			this->updateTween();
+
+			for (auto child = this->child_widgets.begin(); child != this->child_widgets.end(); )
 			{
-				if (!child.second.expired() && !child.second.lock()->disabled)
-					child.second.lock()->update(mousePos);
+				if (!child->second.expired() && !child->second.lock()->disabled)
+				{
+					child->second.lock()->update(mousePos);
+					++child;
+				}
+				else
+				{
+					child = this->child_widgets.erase(child);
+				}
 			}
 		}
 		virtual void render(sf::RenderTarget& target)

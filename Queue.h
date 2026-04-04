@@ -78,11 +78,12 @@ class ShakeCommand : public ActionCommand
 protected:
 	uint64_t twnQueueId;
 	sf::Vector2f shake_intensity;
+	sf::Vector2f start_pos;
 	float time;
 	ShakeDirection dir;
 public:
 	// time in milliseconds (1000.f = 1 second)
-	ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f shake_intensity, ShakeDirection dir, float time);
+	ShakeCommand(bool haltQueue, std::string casterName, std::string targetName, sf::Vector2f start_pos, sf::Vector2f shake_intensity, ShakeDirection dir, float time);
 
 	void startExecution(BattleEntity* caster, BattleEntity* target);
 	void onRemove(BattleEntity* caster, BattleEntity* target);

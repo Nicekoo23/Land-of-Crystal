@@ -44,11 +44,16 @@
 // Game
 
 #include "Clock.h"
-#include "InputManager.h"
 #include "Modifiers.h"
 #include "Utility.h"
-#include "RNGComp.h"
+
+#include "InputManager.h"
 #include "ResourceRegistry.h"
+
+#include "RNGComp.h"
+#include "MoveComp.h"
+#include "TweenComp.h"
+
 #include "GuiLib.h"
 
 #define QUIET_NAN std::numeric_limits<double>::quiet_NaN()

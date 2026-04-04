@@ -118,11 +118,50 @@ namespace gui {
 		}
 
 		virtual void setupDefaultColors() = 0;
+
+		virtual void useTweenValues()
+		{
+			if (!this->tweenComp->isPlaying())
+				return;
+
+			auto vals = this->tweenComp->getCurrentValues();
+			size_t valSize = vals.size();
+
+			if (vals.size() >= 2)
+			{
+				// Position
+				// 0 = x, 1 = y
+				if (vals.at(0) != (float)INT_MAX && vals.at(1) != (float)INT_MAX)
+				{
+					this->position = { vals.at(0), vals.at(1) };
+					this->shape.setPosition({ vals.at(0), vals.at(1) });
+				}
+			}
+			if (vals.size() >= 4)
+			{
+				// Size
+				// 2 = x, 3 = y
+				if (vals.at(2) != (float)INT_MAX && vals.at(3) != (float)INT_MAX)
+				{
+					this->size = { vals.at(2), vals.at(3) };
+					this->shape.setScale({ vals.at(2), vals.at(3) });
+				}
+			}
+			if (vals.size() >= 8)
+			{
+				// Color
+				// 4 = r, 5 = g, 6 = b, 7 = a
+				if (vals.at(4) != (float)INT_MAX && vals.at(5) != (float)INT_MAX && vals.at(6) != (float)INT_MAX && vals.at(7) != (float)INT_MAX)
+				{
+					this->shape.setFillColor({ (uint8_t)vals.at(4), (uint8_t)vals.at(5), (uint8_t)vals.at(6), (uint8_t)vals.at(7) });
+				}
+			}
+		}
 		virtual void updateTween()
 		{
 			this->tweenComp->playQueue(0.f);
+			this->useTweenValues();
 		};
-
 	public:
 		bool disabled = false;
 		std::shared_ptr<twn::TweenComp> tweenComp;
@@ -190,22 +229,6 @@ namespace gui {
 		{
 			this->shape.setFillColor(color);
 		}
-
-		void updateFromTween(std::string prop, float a, float b, float c, float d)
-		{
-			if (prop == "Reposition")
-			{
-				this->function_map["Reposition"](*this, a, b);
-			}
-			else if (prop == "Resize")
-			{
-				this->function_map["Resize"](*this, a, b);
-			}
-			else if (prop == "Recolor")
-			{
-				this->recolor({ (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d });
-			}
-		};
 
 		virtual void update(const sf::Vector2f& mousePos) = 0;
 		virtual void render(gui::GuiRenderer& target) = 0;

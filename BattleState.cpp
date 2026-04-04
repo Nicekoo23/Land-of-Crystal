@@ -62,67 +62,118 @@ void BattleUI::initGui()
 		this->textures["MAGIC_ICON"]
 	);
 
-	auto func = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["MAGIC_BUTTON"],
-		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
-
-	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
-		func,
+	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
-		1,
 		{
-			{400, 650}, {1,1}, sf::Color::White,
-			{800, 900}, {1,1}, sf::Color::Blue
+			400,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
 		},
-		500.f,
+		{
+			800,
+			900,
+			1,
+			1,
+			(float)sf::Color::Blue.r,
+			(float)sf::Color::Blue.g,
+			(float)sf::Color::Blue.b,
+			(float)sf::Color::Blue.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		500.f,
 		PLAY_ONCE
 	);
 
-	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
-		func,
+	gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
-		1,
 		{
-			{800, 900}, {1,1}, sf::Color::Blue,
-			{400, 650}, {1,1}, sf::Color::White
+			800,
+			900,
+			1,
+			1,
+			(float)sf::Color::Blue.r,
+			(float)sf::Color::Blue.g,
+			(float)sf::Color::Blue.b,
+			(float)sf::Color::Blue.a,
 		},
-		500.f,
+		{
+			400,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		500.f,
 		PLAY_ONCE
 	);
 }
 
 void BattleUI::onEnemyTurnStart()
 {
-	auto func = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["ITEM_BUTTON"],
-		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
-
-	auto func2 = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["ATTACK_BUTTON"],
-		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
-
-	gui_manager.imageButtons["ATTACK_BUTTON"]->tweenComp->createTransformBatch(
-		func2,
+	gui_manager.imageButtons["ATTACK_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["ATTACK_BUTTON"]->getInternalId(),
-		1,
 		{
-			{100, 650}, {1,1}, sf::Color::White,
-			{100, 850}, {1,1}, sf::Color::White
+			100,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
 		},
-		200.f,
+		{
+			100,
+			850,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		200.f,
 		PLAY_ONCE
 	);
 
-	gui_manager.imageButtons["ITEM_BUTTON"]->tweenComp->createTransformBatch(
-		func,
+	gui_manager.imageButtons["ITEM_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["ITEM_BUTTON"]->getInternalId(),
-		1,
 		{
-			{250, 650}, {1,1}, sf::Color::White,
-			{250, 850}, {1,1}, sf::Color::White
+			250,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
 		},
-		200.f,
+		{
+			250,
+			850,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		200.f,
 		PLAY_ONCE
 	);
 
@@ -132,35 +183,60 @@ void BattleUI::onEnemyTurnStart()
 
 void BattleUI::onPlayerTurnStart()
 {
-	auto func = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["ITEM_BUTTON"],
-		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
 
-	auto func2 = std::bind(&gui::UIObject::updateFromTween, gui_manager.imageButtons["ATTACK_BUTTON"],
-		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
-
-	gui_manager.imageButtons["ATTACK_BUTTON"]->tweenComp->createTransformBatch(
-		func2,
+	gui_manager.imageButtons["ATTACK_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["ATTACK_BUTTON"]->getInternalId(),
-		1,
 		{
-			{100, 850}, {1,1}, sf::Color::White,
-			{100, 650}, {1,1}, sf::Color::White
+			100,
+			850,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
 		},
-		200.f,
+		{
+			100,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		200.f,
 		PLAY_ONCE
 	);
 
-	gui_manager.imageButtons["ITEM_BUTTON"]->tweenComp->createTransformBatch(
-		func,
+	gui_manager.imageButtons["ITEM_BUTTON"]->tweenComp->createTween(
 		gui_manager.imageButtons["ITEM_BUTTON"]->getInternalId(),
-		1,
 		{
-			{250, 850}, {1,1}, sf::Color::White,
-			{250, 650}, {1,1}, sf::Color::White
+			250,
+			850,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
 		},
-		200.f,
+		{
+			250,
+			650,
+			1,
+			1,
+			(float)sf::Color::White.r,
+			(float)sf::Color::White.g,
+			(float)sf::Color::White.b,
+			(float)sf::Color::White.a,
+		},
+		1,
 		EASING_LINEAR_IN_OUT,
+		200.f,
 		PLAY_ONCE
 	);
 
@@ -249,6 +325,29 @@ void BattleState::initKeybinds()
 
 void BattleState::initTextures()
 {
+	this->bg1.setSize(
+		sf::Vector2f(
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.x),
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.y)
+		)
+	);
+
+	this->bg2.setSize(
+		sf::Vector2f(
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.x),
+			static_cast<float>(this->stateData->gfxSettings->baseResolution.size.y)
+		)
+	);
+
+	if (!this->textures["bg_1"].loadFromFile("Resources/Images/Backgrounds/btl_1.png"))
+		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD BACKGROUND_1 TEXTURE";
+
+	if (!this->textures["bg_2"].loadFromFile("Resources/Images/Backgrounds/btl_2.png"))
+		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD BACKGROUN-2 TEXTURE";
+
+	this->bg1.setTexture(&this->textures["bg_1"]);
+	this->bg2.setTexture(&this->textures["bg_2"]);
+
 	if (!this->textures["ATTACK_ICON"].loadFromFile("Resources/Images/Icons/attack_icon_atlas.png"))
 		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD ATTACK_ICON TEXTURE";
 
@@ -258,13 +357,13 @@ void BattleState::initTextures()
 	if (!this->textures["MAGIC_ICON"].loadFromFile("Resources/Images/Icons/magic_icon_atlas.png"))
 		throw "ERROR::GAME_STATE::FAILED TO LOAD MAGIC_ICON TEXTURE";
 
-	if (!this->textures["THE_ONE"].loadFromFile("Resources/Images/Sprites/the_one_white.png"))
+	if (!this->textures["THE_ONE"].loadFromFile("Resources/Images/Sprites/the_one_white_3.png"))
 		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD ATTACK_ICON TEXTURE";
 
 	if (!this->textures["BLUE_SLIME"].loadFromFile("Resources/Images/Sprites/slime_sprite.png"))
 		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD ATTACK_ICON TEXTURE";
 
-	if (!this->textures["BLAST"].loadFromFile("Resources/Images/Sprites/barst_spritesheet.png"))
+	if (!this->textures["BLAST"].loadFromFile("Resources/Images/Sprites/lucivilis.png"))
 		throw "ERROR::MAIN_MENU_STATE::FAILED TO LOAD ATTACK_ICON TEXTURE";
 }
 
@@ -407,11 +506,13 @@ void BattleState::initGui()
 				{
 					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = false;
 					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->reposition(this->mousePosView.x, this->mousePosView.y);
+					gui2::GuiLib::frame_widgets[ability_id].second->recolor(sf::Color(255, 215, 0));
 				};
 
 			auto hover_end_func = [ability_id, this]()
 				{
 					gui2::GuiLib::frame_widgets[ability_id + "_InfoFrame"].second->disabled = true;
+					gui2::GuiLib::frame_widgets[ability_id].second->recolor(sf::Color(255, 255, 255));
 				};
 
 			gui2::GuiLib::button_widgets[ability_id + "_option_button"].second->subscribeToHoverStartEvent(hover_func);
@@ -422,6 +523,8 @@ void BattleState::initGui()
 
 			auto press_func = [c, ability_id, this]()
 				{
+					auto pos = this->enemies.at(0).second.getPosition();
+
 					std::cout << "PRESSED\n";
 
 					this->players.at(c).second.abilityChosen = true;
@@ -450,9 +553,10 @@ void BattleState::initGui()
 
 					std::shared_ptr<ShakeCommand> shake = std::shared_ptr<ShakeCommand>(
 						new ShakeCommand(
-							false,
+							true,
 							this->players.at(c).first,
 							"Amon",
+							pos,
 							{ 15.f, 0.f },
 							SHAKE_RIGHT,
 							40.f
@@ -592,7 +696,7 @@ void BattleState::initGui()
 
 void BattleState::addPlayers()
 {
-	float y = 100.f;
+	float y = 250.f;
 	int i = 0;
 
 	for (auto& player : EntityManager::players)
@@ -606,7 +710,7 @@ void BattleState::addPlayers()
 			{ 100.f, y },
 			comp,
 			this->textures["THE_ONE"],
-			{ 160.f, 60.f },
+			{ 160.f, 160.f },
 			player.second
 		);
 
@@ -619,7 +723,7 @@ void BattleState::addPlayers()
 
 		this->players.emplace_back(std::make_pair(player.first, btl_plr));
 
-		y += 180.f;
+		y += 200.f;
 		++i;
 	}
 }
@@ -634,14 +738,16 @@ void BattleState::addEnemies(sf::Texture& enemyTexture)
 
 	auto enemy = BattleEntity(
 		0,
-		{ 1500.f, 200.f },
+		{ 1400.f, 200.f },
 		modifier,
 		enemyTexture,
 		{ 160.f, 160.f }
 	);
 
-	enemy.animComp.addAnimation("SLIME_IDLE", 120.f, 0, 0, 9, 0, 500, 500);
-	enemy.animComp.addAnimation("SLIME_ATTACK", 12.f, 7, 0, 14, 0, 160, 160);
+	//enemy.animComp.addAnimation("SLIME_IDLE", 120.f, 0, 0, 9, 0, 500, 500);
+	//enemy.animComp.addAnimation("SLIME_ATTACK", 12.f, 7, 0, 14, 0, 160, 160);
+	enemy.animComp.addAnimation("SLIME_IDLE", 120.f, 0, 0, 0, 0, 320, 320);
+	enemy.animComp.addAnimation("SLIME_ATTACK", 12.f, 0, 0, 0, 0, 320, 320);
 	enemy.animComp.addToQueue("SLIME_IDLE", false, LOOP, -1);
 
 	this->enemies.emplace_back(std::make_pair("Amon", enemy));
@@ -713,10 +819,15 @@ void BattleState::playerTurn()
 
 void BattleState::enemyTurn()
 {
+	sf::Vector2f pos[] = {
+		this->players.at(0).second.getPosition(),
+		this->players.at(1).second.getPosition()
+	};
+
 	for (int i = 0; i != 20; i++)
 	{
 		uint16_t plr = Randomizer::getRandomNumber() % MAX_PLAYERS;
-		auto damage = this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::BITE_DAMAGE];
+		auto damage = this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::BITE_DAMAGE] * 100000;
 
 		std::shared_ptr<DelayCommand> delay = std::shared_ptr<DelayCommand>(
 			new DelayCommand(
@@ -751,12 +862,13 @@ void BattleState::enemyTurn()
 
 		std::shared_ptr<ShakeCommand> shake = std::shared_ptr<ShakeCommand>(
 			new ShakeCommand(
-				false,
+				true,
 				"Amon",
 				this->players.at(plr).first,
+				pos[plr],
 				{ 15.f, 15.f },
 				SHAKE_LEFT,
-				2.f
+				20.f
 			)
 		);
 
@@ -827,7 +939,7 @@ void BattleState::updateGui()
 	ss.str("");
 	ss.clear();
 
-	ss << "NAME : " << "Eldritch Slime\n" << "HEALTH : " << this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::HEALTH] << " / " << this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::MAX_HEALTH];
+	ss << "NAME : " << "Lucivilis\n" << "HEALTH : " << this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::HEALTH] << " / " << this->enemies.at(0).second.getModifierComp().phenotypes[ptm_k::MAX_HEALTH];
 
 	this->gui_manager.textLabels["DEBUG_ENEMY_1"]->setString(ss.str());
 
@@ -859,32 +971,60 @@ void BattleState::updateGui()
 
 	if (ui.gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->isQueuePlayed() == true)
 	{
-		auto func = std::bind(&gui::UIObject::updateFromTween, ui.gui_manager.imageButtons["MAGIC_BUTTON"],
-			std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5);
 
-		ui.gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
-			func,
+		ui.gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTween(
 			ui.gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
-			1,
 			{
-				{400, 650}, {1,1}, sf::Color::White,
-				{800, 900}, {1,1}, sf::Color::Blue
+				400,
+				650,
+				1,
+				1,
+				(float)sf::Color::White.r,
+				(float)sf::Color::White.g,
+				(float)sf::Color::White.b,
+				(float)sf::Color::White.a,
 			},
-			500.f,
+			{
+				800,
+				900,
+				1,
+				1,
+				(float)sf::Color::Blue.r,
+				(float)sf::Color::Blue.g,
+				(float)sf::Color::Blue.b,
+				(float)sf::Color::Blue.a,
+			},
+			1,
 			EASING_LINEAR_IN_OUT,
+			500.f,
 			PLAY_ONCE
 		);
 
-		ui.gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTransformBatch(
-			func,
+		ui.gui_manager.imageButtons["MAGIC_BUTTON"]->tweenComp->createTween(
 			ui.gui_manager.imageButtons["MAGIC_BUTTON"]->getInternalId(),
-			1,
 			{
-				{800, 900}, {1,1}, sf::Color::Blue,
-				{400, 650}, {1,1}, sf::Color::White
+				800,
+				900,
+				1,
+				1,
+				(float)sf::Color::Blue.r,
+				(float)sf::Color::Blue.g,
+				(float)sf::Color::Blue.b,
+				(float)sf::Color::Blue.a,
 			},
-			500.f,
+			{
+				400,
+				650,
+				1,
+				1,
+				(float)sf::Color::White.r,
+				(float)sf::Color::White.g,
+				(float)sf::Color::White.b,
+				(float)sf::Color::White.a,
+			},
+			1,
 			EASING_LINEAR_IN_OUT,
+			500.f,
 			PLAY_ONCE
 		);
 	}
@@ -1088,11 +1228,15 @@ void BattleState::render(sf::RenderTarget* target)
 
 	target->setView(*this->stateView);
 
+	target->draw(this->bg1);
+
 	for (auto& enemy : this->enemies)
 		enemy.second.render(*target);
 
 	for (auto& player : this->players)
 		player.second.render(*target);
+
+	//target->draw(this->bg2);
 
 	this->renderGui(*target);
 

@@ -26,7 +26,7 @@ enum TurnType {
 	TURN_ENEMY
 };
 
-constexpr int MAX_PLAYERS = 4;
+constexpr int MAX_PLAYERS = 2;
 
 class BattleUI
 {
@@ -148,11 +148,12 @@ private:
 		{ 11, "Second Form", "The Cocoon tears as wings of Judgement flutter out" },
 	};
 	std::array<std::vector<Ability>, MAX_PLAYERS> player_abilities = {
-		plr_1,
-		plr_2,
 		plr_3,
 		plr_4
 	};
+
+	sf::RectangleShape bg1;
+	sf::RectangleShape bg2;
 
 	const TurnType getTurnType() const
 	{
